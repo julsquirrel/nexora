@@ -1,0 +1,3994 @@
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import {
+  ArrowRight,
+  Check,
+  AlertTriangle,
+  Layers,
+  Sliders,
+  BarChart3,
+  FileText,
+  Printer,
+  RotateCcw,
+  Sparkles,
+  ShieldCheck,
+  Clock,
+  Calculator,
+  Plus,
+  Minus,
+  Info,
+  CheckCircle2,
+  Building2,
+  TrendingUp,
+  Wallet,
+  Activity,
+  X,
+  Compass,
+  Wrench,
+  PlayCircle,
+  RefreshCw,
+} from 'lucide-react';
+import {
+  ResponsiveContainer,
+  ComposedChart,
+  BarChart,
+  Bar,
+  Line,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
+  Legend,
+} from 'recharts';
+
+// ============================================================================
+// 1. КОНСТАНТЫ, ФОРМАТИРОВАНИЕ И ДОМЕННЫЙ КАТАЛОГ (CORE DATA)
+// ============================================================================
+
+const STORAGE_KEY = 'nexora_studio_state_v1';
+const SCHEMA_VERSION = 1;
+
+const formatRub = (value, showSign = false) => {
+  const num = Number.isFinite(value) ? Math.round(value) : 0;
+  const absFormatted = Math.abs(num)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+  if (num < 0) return `−${absFormatted}\u00A0₽`;
+  if (showSign && num > 0) return `+${absFormatted}\u00A0₽`;
+  return `${absFormatted}\u00A0₽`;
+};
+
+const formatNum = (value, decimals = 0) => {
+  if (!Number.isFinite(value)) return '0';
+  const fixed = value.toFixed(decimals);
+  const [intPart, decPart] = fixed.split('.');
+  const spaced = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+  return decPart !== undefined ? `${spaced},${decPart}` : spaced;
+};
+
+const clampNumber = (val, min, max, fallback) => {
+  const parsed = typeof val === 'number' ? val : parseFloat(String(val).replace(',', '.'));
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+};
+
+const STAGES = [
+  {
+    id: '01_CONNECT',
+    number: '01',
+    name: 'CONNECT',
+    titleRu: 'Сбор и интеграция данных',
+    descRu: 'Подключение 1С, ERP, CRM, банков и таблиц в единый надёжный поток без ручной выгрузки.',
+  },
+  {
+    id: '02_STRUCTURE',
+    number: '02',
+    name: 'STRUCTURE',
+    titleRu: 'Методология и структура учёта',
+    descRu: 'Единые правила управленческого учёта (P&L, ДДС, Баланс) и консолидация группы компаний.',
+  },
+  {
+    id: '03_AUTOMATE',
+    number: '03',
+    name: 'AUTOMATE',
+    titleRu: 'Автоматизация расчётов и отчётности',
+    descRu: 'Исключение ручных сверок, регламентных закрытий и ручной сборки регулярных отчётов.',
+  },
+  {
+    id: '04_VISUALIZE',
+    number: '04',
+    name: 'VISUALIZE',
+    titleRu: 'Визуализация и бизнес-аналитика',
+    descRu: 'Интерактивные дашборды руководителя и глубокая аналитика маржинальности направлений.',
+  },
+  {
+    id: '05_DECIDE',
+    number: '05',
+    name: 'DECIDE',
+    titleRu: 'Планирование, прогнозы и решения',
+    descRu: 'Бюджетирование, платёжный календарь, сценарное моделирование и ИИ-ассистент.',
+  },
+];
+
+const CORE_MODULES = [
+  {
+    id: 'mod_data_connect',
+    stageId: '01_CONNECT',
+    stageNumber: '01',
+    stageName: 'CONNECT',
+    name: 'Data Connect',
+    shortDescRu: 'Базовое подключение до 2 стандартных источников данных (1С, CRM, таблицы, банк-клиент).',
+    baseScopeRu: 'База: до 2 стандартных источников',
+    deliverablesRu: ['Настроенные коннекторы к источникам', 'Регламент автообновления данных', 'Контроль полноты загрузки'],
+    price: 35000,
+    minWeeks: 1,
+    maxWeeks: 2,
+  },
+  {
+    id: 'mod_data_hub',
+    stageId: '01_CONNECT',
+    stageNumber: '01',
+    stageName: 'CONNECT',
+    name: 'Data Hub',
+    shortDescRu: 'Централизованное хранилище финансовых данных (DWH) для объединения нескольких баз и систем.',
+    baseScopeRu: 'База: единый слой DWH и маппинг справочников',
+    deliverablesRu: ['Архитектура и развёртывание DWH', 'Нормализация справочников', 'Автоматический контроль качества данных'],
+    price: 65000,
+    minWeeks: 2,
+    maxWeeks: 3,
+  },
+  {
+    id: 'mod_mgmt_rep',
+    stageId: '02_STRUCTURE',
+    stageNumber: '02',
+    stageName: 'STRUCTURE',
+    name: 'Management Reporting',
+    shortDescRu: 'Постановка и структурирование управленческой отчётности (ОПиУ, ДДС, Баланс) с методологией.',
+    baseScopeRu: 'База: 1 юридическое лицо',
+    deliverablesRu: ['Учётная политика и план статей', 'Связанные формы P&L, Cash Flow, Balance', 'Правила разнесения косвенных затрат'],
+    price: 120000,
+    minWeeks: 3,
+    maxWeeks: 5,
+  },
+  {
+    id: 'mod_group_cons',
+    stageId: '02_STRUCTURE',
+    stageNumber: '02',
+    stageName: 'STRUCTURE',
+    name: 'Group Consolidation',
+    shortDescRu: 'Консолидация финансовой отчётности группы компаний с автоматическим исключением ВГО.',
+    baseScopeRu: 'База: до 3 юридических лиц',
+    deliverablesRu: ['Единый мэппинг статей группы', 'Механизм элиминации ВГО', 'Консолидированные ОПиУ и ДДС'],
+    price: 120000,
+    minWeeks: 3,
+    maxWeeks: 5,
+  },
+  {
+    id: 'mod_fin_auto',
+    stageId: '03_AUTOMATE',
+    stageNumber: '03',
+    stageName: 'AUTOMATE',
+    name: 'Finance Automation',
+    shortDescRu: 'Автоматизация рутинных финансовых расчётов, сверок контрагентов и аллокации расходов.',
+    baseScopeRu: 'База: до 2 регламентных процессов',
+    deliverablesRu: ['Автоматические алгоритмы сверок', 'Расчёт бонусов и аллокаций', 'Журнал контроля ошибок расчёта'],
+    price: 50000,
+    minWeeks: 2,
+    maxWeeks: 3,
+  },
+  {
+    id: 'mod_smart_rep',
+    stageId: '03_AUTOMATE',
+    stageNumber: '03',
+    stageName: 'AUTOMATE',
+    name: 'Smart Reporting',
+    shortDescRu: 'Автоматическая сборка регулярной управленческой отчётности по расписанию без ручного Excel.',
+    baseScopeRu: 'База: комплект регулярных отчётов',
+    deliverablesRu: ['Автогенерация отчётных пакетов', 'Контроль закрытия периода', 'Настроенные шаблоны выгрузки'],
+    price: 70000,
+    minWeeks: 2,
+    maxWeeks: 4,
+  },
+  {
+    id: 'mod_fin_dash',
+    stageId: '04_VISUALIZE',
+    stageNumber: '04',
+    stageName: 'VISUALIZE',
+    name: 'Finance Dashboard',
+    shortDescRu: 'Интерактивная панель руководителя: выручка, маржа, EBITDA, чистая прибыль, остатки ДС и план-факт.',
+    baseScopeRu: 'База: главный экран KPI + детализация',
+    deliverablesRu: ['Панель собственника / CEO / CFO', 'Фильтры по периодам и направлениям', 'Визуализация отклонений план-факт'],
+    price: 65000,
+    minWeeks: 2,
+    maxWeeks: 3,
+  },
+  {
+    id: 'mod_biz_analytics',
+    stageId: '04_VISUALIZE',
+    stageNumber: '04',
+    stageName: 'VISUALIZE',
+    name: 'Business Analytics',
+    shortDescRu: 'Глубокая аналитика рентабельности по направлениям, товарным категориям, клиентам и юнит-экономике.',
+    baseScopeRu: 'База: маржинальный и ABC/XYZ-анализ',
+    deliverablesRu: ['Анализ маржинальности по сегментам', 'Факторный анализ прибыли', 'Аналитика дебиторской задолженности'],
+    price: 85000,
+    minWeeks: 2,
+    maxWeeks: 4,
+  },
+  {
+    id: 'mod_budget',
+    stageId: '05_DECIDE',
+    stageNumber: '05',
+    stageName: 'DECIDE',
+    name: 'Budget & Forecast',
+    shortDescRu: 'Система бюджетирования (БДР, БДДС), скользящий прогноз и автоматический контроль план-факт.',
+    baseScopeRu: 'База: годовой бюджет + скользящий прогноз',
+    deliverablesRu: ['Формы планирования БДР и БДДС', 'План-факт анализ с комментариями', 'Регламент бюджетного цикла'],
+    price: 100000,
+    minWeeks: 3,
+    maxWeeks: 4,
+  },
+  {
+    id: 'mod_cashflow',
+    stageId: '05_DECIDE',
+    stageNumber: '05',
+    stageName: 'DECIDE',
+    name: 'Cash Flow Intelligence',
+    shortDescRu: 'Платёжный календарь, прогноз ликвидности и раннее предупреждение кассовых разрывов.',
+    baseScopeRu: 'База: платёжный календарь + алерты',
+    deliverablesRu: ['Прогноз ДС по дням и неделям', 'Индикация кассовых разрывов', 'Симуляция переноса платежей'],
+    price: 45000,
+    minWeeks: 1,
+    maxWeeks: 2,
+  },
+  {
+    id: 'mod_fin_model',
+    stageId: '05_DECIDE',
+    stageNumber: '05',
+    stageName: 'DECIDE',
+    name: 'Financial Modeling',
+    shortDescRu: 'Динамическая финансовая модель для просчёта сценариев роста, инвестиций и стресс-тестов.',
+    baseScopeRu: 'База: 3 сценария + анализ чувствительности',
+    deliverablesRu: ['Интегрированная 3-form финмодель', 'Сценарные рычаги (цены, объёмы, курс)', 'Оценка точки безубыточности'],
+    price: 80000,
+    minWeeks: 2,
+    maxWeeks: 4,
+  },
+  {
+    id: 'mod_ai_assist',
+    stageId: '05_DECIDE',
+    stageNumber: '05',
+    stageName: 'DECIDE',
+    name: 'AI Finance Assistant',
+    shortDescRu: 'Интеллектуальный помощник для быстрых ответов по финансовым показателям и поиска аномалий.',
+    baseScopeRu: 'Демо-прототип: сценарий диалоговой аналитики',
+    deliverablesRu: ['Прототип запрос-ответ по KPI', 'Автоматические сводки отклонений', 'Архитектурная подготовка под LLM'],
+    price: 90000,
+    minWeeks: 3,
+    maxWeeks: 5,
+    isDemoOnly: true,
+  },
+];
+
+const PRESET_CONFIGS = [
+  {
+    id: 'preset_exec',
+    nameRu: 'Панель руководителя',
+    nameEn: 'Executive View',
+    forWhomRu: 'Собственник / CEO компании с оборотом 50–300 млн ₽',
+    problemRu: 'Цифры разбросаны по отчётам, нет единого экрана с прибылью, маржой и деньгами.',
+    resultRu: 'Автоматически обновляемый дашборд ключевых показателей руководителя за 2–4 недели.',
+    moduleIds: ['mod_data_connect', 'mod_fin_dash'],
+  },
+  {
+    id: 'preset_clarity',
+    nameRu: 'Прозрачные финансы',
+    nameEn: 'Financial Clarity',
+    forWhomRu: 'Собственник и CFO, выстраивающие системный управленческий учёт',
+    problemRu: 'Отчётность собирается «на коленке», непонятна реальная прибыль и структура затрат.',
+    resultRu: 'Выстроенная методология ОПиУ/ДДС/Баланса и наглядный дашборд управления.',
+    moduleIds: ['mod_mgmt_rep', 'mod_fin_dash'],
+  },
+  {
+    id: 'preset_smart',
+    nameRu: 'Автоматизированная отчётность',
+    nameEn: 'Smart Finance',
+    forWhomRu: 'Финансовые отделы с высокой долей ручной работы в Excel',
+    problemRu: 'Команда тратит десятки часов каждый месяц на выгрузку данных и ручную сборку таблиц.',
+    resultRu: 'Сквозной контур: автосбор данных, автоматическая отчётность и дашборд руководителя.',
+    moduleIds: ['mod_data_connect', 'mod_smart_rep', 'mod_fin_dash'],
+  },
+  {
+    id: 'preset_cash',
+    nameRu: 'Ликвидность и планирование',
+    nameEn: 'Cash & Planning',
+    forWhomRu: 'Торговые, дистрибуционные и сервисные компании с кассовыми колебаниями',
+    problemRu: 'Непредсказуемые кассовые разрывы, нет дисциплины бюджетов и план-факт контроля.',
+    resultRu: 'Управляемый платёжный календарь, бюджеты БДР/БДДС и контроль отклонений.',
+    moduleIds: ['mod_cashflow', 'mod_budget'],
+  },
+  {
+    id: 'preset_growth',
+    nameRu: 'Аналитика и развитие бизнеса',
+    nameEn: 'Growth Intelligence',
+    forWhomRu: 'Растущий МСБ (200–800 млн ₽) перед масштабированием или запуском направлений',
+    problemRu: 'Неясно, какие направления реально генерируют прибыль и как бизнес переживёт стресс.',
+    resultRu: 'Глубокая бизнес-аналитика, сценарная финмодель и система бюджетирования.',
+    moduleIds: ['mod_biz_analytics', 'mod_fin_model', 'mod_budget'],
+  },
+  {
+    id: 'preset_group',
+    nameRu: 'Финансы группы компаний',
+    nameEn: 'Group Intelligence',
+    forWhomRu: 'Холдинги и группы от 2–3 юрлиц (оборот 300 млн – 2 млрд ₽)',
+    problemRu: 'Разрозненные базы 1С, сложность исключения ВГО, долгая сводка итогов группы.',
+    resultRu: 'Единый Data Hub, консолидация группы с исключением ВГО и панель руководителя.',
+    moduleIds: ['mod_data_hub', 'mod_group_cons', 'mod_fin_dash'],
+  },
+  {
+    id: 'preset_ai',
+    nameRu: 'Финансовая аналитика с ИИ',
+    nameEn: 'AI-Powered Finance',
+    forWhomRu: 'Технологичные компании с фокусом на скорость управленческих ответов',
+    problemRu: 'Руководству нужны мгновенные ответы по отклонениям без ожидания аналитиков.',
+    resultRu: 'Централизованный Data Hub, дашборд KPI и прототип AI Finance Assistant.',
+    moduleIds: ['mod_data_hub', 'mod_fin_dash', 'mod_ai_assist'],
+  },
+];
+
+const ADDON_OPTIONS = [
+  {
+    id: 'opt_std_source',
+    nameRu: 'Дополнительный стандартный источник данных',
+    unitPrice: 15000,
+    isFromPrice: false,
+    inputType: 'counter',
+    maxQty: 10,
+    requiredModuleIds: ['mod_data_connect', 'mod_data_hub'],
+  },
+  {
+    id: 'opt_custom_int',
+    nameRu: 'Индивидуальная интеграция (API / нестандартная ERP)',
+    unitPrice: 35000,
+    isFromPrice: true,
+    inputType: 'counter',
+    maxQty: 5,
+    requiredModuleIds: ['mod_data_connect', 'mod_data_hub'],
+  },
+  {
+    id: 'opt_le_mgmt',
+    nameRu: 'Дополнительное юрлицо в управленческой отчётности',
+    unitPrice: 25000,
+    isFromPrice: false,
+    inputType: 'counter',
+    maxQty: 15,
+    requiredModuleIds: ['mod_mgmt_rep'],
+  },
+  {
+    id: 'opt_le_cons',
+    nameRu: 'Дополнительное юрлицо при консолидации (сверх 3)',
+    unitPrice: 20000,
+    isFromPrice: false,
+    inputType: 'counter',
+    maxQty: 20,
+    requiredModuleIds: ['mod_group_cons'],
+  },
+  {
+    id: 'opt_data_clean',
+    nameRu: 'Расширенная очистка и нормализация исторических данных',
+    unitPrice: 25000,
+    isFromPrice: false,
+    inputType: 'boolean',
+    maxQty: 1,
+    requiredStageIds: ['01_CONNECT', '02_STRUCTURE'],
+  },
+  {
+    id: 'opt_dash_page',
+    nameRu: 'Дополнительная аналитическая страница дашборда',
+    unitPrice: 15000,
+    isFromPrice: false,
+    inputType: 'counter',
+    maxQty: 10,
+    requiredModuleIds: ['mod_fin_dash', 'mod_biz_analytics'],
+  },
+  {
+    id: 'opt_fin_scen',
+    nameRu: 'Дополнительный сценарий финансового моделирования',
+    unitPrice: 10000,
+    isFromPrice: false,
+    inputType: 'counter',
+    maxQty: 5,
+    requiredModuleIds: ['mod_fin_model'],
+  },
+  {
+    id: 'opt_auto_proc',
+    nameRu: 'Дополнительный автоматизированный процесс / сверка',
+    unitPrice: 35000,
+    isFromPrice: false,
+    inputType: 'counter',
+    maxQty: 5,
+    requiredModuleIds: ['mod_fin_auto', 'mod_smart_rep'],
+  },
+  {
+    id: 'opt_training',
+    nameRu: 'Расширенное обучение финансовой команды и руководителей',
+    unitPrice: 15000,
+    isFromPrice: false,
+    inputType: 'boolean',
+    maxQty: 1,
+  },
+  {
+    id: 'opt_docs',
+    nameRu: 'Дополнительная проектная и пользовательская документация',
+    unitPrice: 10000,
+    isFromPrice: false,
+    inputType: 'boolean',
+    maxQty: 1,
+  },
+];
+
+const SUPPORT_PLANS = [
+  {
+    id: 'sup_tech',
+    nameRu: 'Техническое сопровождение',
+    descRu: 'Мониторинг коннекторов, контроль обновлений данных, поддержка стабильности отчётов.',
+    monthlyPrice: 15000,
+  },
+  {
+    id: 'sup_method',
+    nameRu: 'Финансово-методологическое сопровождение',
+    descRu: 'Развитие аналитики, адаптация учётных правил под изменения бизнеса, консультации CFO.',
+    monthlyPrice: 30000,
+  },
+];
+
+// Правила архитектурных зависимостей
+const DEPENDENCY_RULES = [
+  {
+    triggerModuleId: 'mod_fin_dash',
+    requiredAnyOf: ['mod_data_connect', 'mod_data_hub'],
+    recommendedId: 'mod_data_connect',
+    reasonRu: 'Для автообновления Finance Dashboard требуется подключение источников (Data Connect или Data Hub).',
+  },
+  {
+    triggerModuleId: 'mod_biz_analytics',
+    requiredAnyOf: ['mod_data_connect', 'mod_data_hub'],
+    recommendedId: 'mod_data_connect',
+    reasonRu: 'Для расчёта маржинальности в Business Analytics нужен поток первичных данных (Data Connect или Data Hub).',
+  },
+  {
+    triggerModuleId: 'mod_smart_rep',
+    requiredAnyOf: ['mod_data_connect', 'mod_data_hub'],
+    recommendedId: 'mod_data_connect',
+    reasonRu: 'Smart Reporting требует настроенного подключения источников данных (Data Connect или Data Hub).',
+  },
+  {
+    triggerModuleId: 'mod_smart_rep',
+    requiredAnyOf: ['mod_mgmt_rep', 'mod_group_cons'],
+    recommendedId: 'mod_mgmt_rep',
+    reasonRu: 'Smart Reporting опирается на выстроенную структуру управленческой отчётности (Management Reporting).',
+  },
+  {
+    triggerModuleId: 'mod_fin_auto',
+    requiredAnyOf: ['mod_data_connect', 'mod_data_hub'],
+    recommendedId: 'mod_data_connect',
+    reasonRu: 'Finance Automation требует подключения учётных систем (Data Connect или Data Hub).',
+  },
+  {
+    triggerModuleId: 'mod_group_cons',
+    requiredAnyOf: ['mod_data_hub'],
+    recommendedId: 'mod_data_hub',
+    reasonRu: 'Для консолидации нескольких юрлиц в Group Consolidation рекомендуется единое хранилище Data Hub.',
+  },
+  {
+    triggerModuleId: 'mod_budget',
+    requiredAnyOf: ['mod_mgmt_rep', 'mod_group_cons'],
+    recommendedId: 'mod_mgmt_rep',
+    reasonRu: 'Для план-факт контроля в Budget & Forecast необходима методология Management Reporting.',
+  },
+  {
+    triggerModuleId: 'mod_ai_assist',
+    requiredAnyOf: ['mod_data_hub'],
+    recommendedId: 'mod_data_hub',
+    reasonRu: 'AI Finance Assistant требует централизованного и очищенного слоя данных (Data Hub).',
+  },
+];
+
+// ============================================================================
+// 2. ДВИЖКИ РАСЧЁТОВ (PRICING, TIMELINE, DEPENDENCIES, DIAGNOSTICS)
+// ============================================================================
+
+function getDiscountRate(selectedCount) {
+  if (selectedCount >= 5) return 0.15;
+  if (selectedCount >= 3) return 0.1;
+  if (selectedCount === 2) return 0.05;
+  return 0;
+}
+
+function getNextDiscountHint(selectedCount) {
+  if (selectedCount === 0) return 'Добавьте 2 модуля для скидки 5%';
+  if (selectedCount === 1) return 'Ещё 1 модуль — и откроется пакетная скидка 5%';
+  if (selectedCount === 2) return 'Ещё 1 модуль — и скидка вырастет с 5% до 10%';
+  if (selectedCount === 3 || selectedCount === 4) {
+    const left = 5 - selectedCount;
+    return `Ещё ${left} ${left === 1 ? 'модуль' : 'модуля'} — и скидка вырастет до максимума 15%`;
+  }
+  return 'Применена максимальная пакетная скидка 15%';
+}
+
+function isAddonVisible(addon, selectedModuleIds) {
+  if (selectedModuleIds.length === 0) return false;
+  if (!addon.requiredModuleIds && !addon.requiredStageIds) return true;
+  if (addon.requiredModuleIds) {
+    if (addon.requiredModuleIds.some((id) => selectedModuleIds.includes(id))) return true;
+  }
+  if (addon.requiredStageIds) {
+    const activeStages = new Set(
+      CORE_MODULES.filter((m) => selectedModuleIds.includes(m.id)).map((m) => m.stageId)
+    );
+    if (addon.requiredStageIds.some((st) => activeStages.has(st))) return true;
+  }
+  return false;
+}
+
+function calculateProjectSummary(moduleStatuses, addonQuantities, selectedSupportIds) {
+  const selectedModules = CORE_MODULES.filter((m) => moduleStatuses[m.id] === 'selected');
+  const existingModules = CORE_MODULES.filter((m) => moduleStatuses[m.id] === 'existing');
+  const selectedIds = selectedModules.map((m) => m.id);
+
+  // 1. Стоимость основных модулей и скидка
+  const modulesRaw = selectedModules.reduce((acc, m) => acc + m.price, 0);
+  const discountRate = getDiscountRate(selectedModules.length);
+  const discountAmount = Math.round(modulesRaw * discountRate);
+  const modulesNet = modulesRaw - discountAmount;
+
+  // 2. Контекстные доп. опции (без скидки)
+  const activeAddons = ADDON_OPTIONS.filter((opt) => isAddonVisible(opt, selectedIds)).map((opt) => ({
+    ...opt,
+    qty: clampNumber(addonQuantities[opt.id] || 0, 0, opt.maxQty, 0),
+  }));
+  const chosenAddons = activeAddons.filter((a) => a.qty > 0);
+  const addonsTotal = chosenAddons.reduce((acc, a) => acc + a.unitPrice * a.qty, 0);
+  const hasFromPrice = chosenAddons.some((a) => a.isFromPrice);
+
+  // 3. Итоговая разовая стоимость
+  const oneTimeTotal = modulesNet + addonsTotal;
+
+  // 4. Ежемесячное сопровождение (отдельно, без скидки)
+  const chosenSupport = SUPPORT_PLANS.filter((s) => selectedSupportIds.includes(s.id));
+  const monthlyTotal = chosenSupport.reduce((acc, s) => acc + s.monthlyPrice, 0);
+
+  // 5. Сроки с учётом параллельности внутри этапов (0.5) и между этапами (0.6)
+  let minWeeks = 0;
+  let maxWeeks = 0;
+  if (selectedModules.length > 0) {
+    const byStage = {};
+    selectedModules.forEach((m) => {
+      if (!byStage[m.stageId]) byStage[m.stageId] = [];
+      byStage[m.stageId].push(m);
+    });
+
+    const stageRanges = Object.values(byStage).map((mods) => {
+      if (mods.length === 1) {
+        return { min: mods[0].minWeeks, max: mods[0].maxWeeks };
+      }
+      const sumMin = mods.reduce((s, m) => s + m.minWeeks, 0);
+      const maxOfMin = Math.max(...mods.map((m) => m.minWeeks));
+      const sumMax = mods.reduce((s, m) => s + m.maxWeeks, 0);
+      const maxOfMax = Math.max(...mods.map((m) => m.maxWeeks));
+      return {
+        min: maxOfMin + 0.5 * (sumMin - maxOfMin),
+        max: maxOfMax + 0.5 * (sumMax - maxOfMax),
+      };
+    });
+
+    if (stageRanges.length === 1) {
+      minWeeks = Math.ceil(stageRanges[0].min);
+      maxWeeks = Math.ceil(stageRanges[0].max);
+    } else {
+      const sumStageMin = stageRanges.reduce((s, r) => s + r.min, 0);
+      const maxStageMin = Math.max(...stageRanges.map((r) => r.min));
+      const sumStageMax = stageRanges.reduce((s, r) => s + r.max, 0);
+      const maxStageMax = Math.max(...stageRanges.map((r) => r.max));
+      minWeeks = Math.ceil(maxStageMin + 0.6 * (sumStageMin - maxStageMin));
+      maxWeeks = Math.ceil(maxStageMax + 0.6 * (sumStageMax - maxStageMax));
+    }
+    if (maxWeeks < minWeeks) maxWeeks = minWeeks;
+  }
+
+  return {
+    selectedModules,
+    existingModules,
+    selectedCount: selectedModules.length,
+    modulesRaw,
+    discountRate,
+    discountAmount,
+    modulesNet,
+    activeAddons,
+    chosenAddons,
+    addonsTotal,
+    hasFromPrice,
+    oneTimeTotal,
+    chosenSupport,
+    monthlyTotal,
+    minWeeks,
+    maxWeeks,
+  };
+}
+
+function evaluateDependenciesAndRecommendations(moduleStatuses, diagnosticReasons) {
+  const effectiveStatuses = { ...moduleStatuses };
+  const reasons = { ...diagnosticReasons };
+  const riskWarnings = [];
+
+  const isSatisfied = (id) =>
+    moduleStatuses[id] === 'selected' || moduleStatuses[id] === 'existing';
+
+  // Проверяем зависимости для выбранных модулей
+  DEPENDENCY_RULES.forEach((rule) => {
+    if (moduleStatuses[rule.triggerModuleId] === 'selected') {
+      const satisfied = rule.requiredAnyOf.some((reqId) => isSatisfied(reqId));
+      if (!satisfied) {
+        if (effectiveStatuses[rule.recommendedId] !== 'selected' && effectiveStatuses[rule.recommendedId] !== 'existing') {
+          effectiveStatuses[rule.recommendedId] = 'recommended';
+          if (!reasons[rule.recommendedId]) {
+            reasons[rule.recommendedId] = rule.reasonRu;
+          }
+        }
+        const alreadyWarned = riskWarnings.some((w) => w.recommendedId === rule.recommendedId);
+        if (!alreadyWarned) {
+          riskWarnings.push({
+            id: `risk_${rule.triggerModuleId}_${rule.recommendedId}`,
+            type: 'dependency',
+            recommendedId: rule.recommendedId,
+            message: rule.reasonRu,
+          });
+        }
+      }
+    }
+  });
+
+  // Проверка дублирования Data Connect + Data Hub
+  if (moduleStatuses.mod_data_connect === 'selected' && moduleStatuses.mod_data_hub === 'selected') {
+    riskWarnings.push({
+      id: 'warn_dup_connect',
+      type: 'duplication',
+      removeId: 'mod_data_connect',
+      message: 'Data Hub полностью покрывает возможности Data Connect. Рекомендуем оставить только Data Hub для оптимизации бюджета.',
+    });
+  }
+
+  // Проверка дублирования Management Reporting + Group Consolidation
+  if (moduleStatuses.mod_mgmt_rep === 'selected' && moduleStatuses.mod_group_cons === 'selected') {
+    riskWarnings.push({
+      id: 'warn_dup_structure',
+      type: 'duplication',
+      removeId: 'mod_mgmt_rep',
+      message: 'Group Consolidation уже включает контур управленческой отчётности до 3 юрлиц. Проверьте, не дублируется ли объём с Management Reporting.',
+    });
+  }
+
+  return { effectiveStatuses, reasons, riskWarnings };
+}
+
+function computeDiagnosticRecommendations(answers) {
+  const recommended = {};
+  const suggestedExisting = [];
+
+  // 1. Юрлица
+  if (answers.legalEntities === '1') {
+    if (answers.reportingState !== 'automated') {
+      recommended.mod_mgmt_rep = 'Базовый контур управленческой отчётности (ОПиУ, ДДС, Баланс) для 1 юрлица.';
+    }
+  } else if (answers.legalEntities === '2-3' || answers.legalEntities === '4+') {
+    recommended.mod_group_cons = 'Консолидация отчётности группы компаний с исключением внутригрупповых оборотов.';
+    if (answers.dataMaturity !== 'dwh_exists') {
+      recommended.mod_data_hub = 'Единое хранилище данных для объединения нескольких баз учёта.';
+    }
+  }
+
+  // 2. Источники данных
+  if (answers.dataMaturity === 'chaos') {
+    recommended.mod_data_hub = 'Централизация разрозненных файлов Excel и учётных баз в единый слой данных.';
+  } else if (answers.dataMaturity === 'basic_systems') {
+    if (!recommended.mod_data_hub) {
+      recommended.mod_data_connect = 'Быстрое подключение базовых учётных систем без создания тяжёлого DWH.';
+    }
+  } else if (answers.dataMaturity === 'dwh_exists') {
+    suggestedExisting.push('mod_data_hub');
+  }
+
+  // 3. Состояние отчётности
+  if (answers.reportingState === 'automated') {
+    delete recommended.mod_mgmt_rep;
+    suggestedExisting.push('mod_mgmt_rep');
+  } else if (answers.reportingState === 'excel') {
+    recommended.mod_smart_rep = 'Автоматизация текущей отчётности, собираемой вручную в Excel.';
+  }
+
+  // 4. Боли бизнеса
+  const pains = answers.painPoints || [];
+  if (pains.includes('manual_reporting')) {
+    recommended.mod_smart_rep = 'Исключение ручной сборки регулярных отчётов и сокращение трудозатрат команды.';
+    recommended.mod_fin_auto = 'Автоматизация регламентных сверок и рутинных финансовых расчётов.';
+  }
+  if (pains.includes('no_exec_view')) {
+    recommended.mod_fin_dash = 'Единая панель руководителя с прибылью, маржой, EBITDA и деньгами на одном экране.';
+  }
+  if (pains.includes('no_margin_analytics')) {
+    recommended.mod_biz_analytics = 'Детализация маржинальности по направлениям, продуктам и клиентам.';
+  }
+  if (pains.includes('cash_gaps')) {
+    recommended.mod_cashflow = 'Платёжный календарь и раннее предупреждение кассовых разрывов.';
+  }
+  if (pains.includes('no_budgeting')) {
+    recommended.mod_budget = 'Системное бюджетирование (БДР/БДДС) и регулярный план-факт контроль.';
+  }
+  if (pains.includes('no_scenarios')) {
+    recommended.mod_fin_model = 'Сценарная финансовая модель для просчёта роста, инвестиций и стресс-тестов.';
+  }
+  if (pains.includes('need_ai')) {
+    recommended.mod_ai_assist = 'Диалоговый ИИ-ассистент для быстрых ответов по финансовым KPI (демо-прототип).';
+    if (answers.dataMaturity !== 'dwh_exists') {
+      recommended.mod_data_hub = 'Централизованный слой данных, необходимый для работы AI Finance Assistant.';
+    }
+  }
+
+  return { recommended, suggestedExisting };
+}
+
+// ============================================================================
+// 3. ЕДИНАЯ СИНТЕТИЧЕСКАЯ ФИНАНСОВАЯ МОДЕЛЬ (NEXORA EXPERIENCE)
+// ============================================================================
+
+// 12 месяцев x 3 направления (~360 млн ₽ годовой выручки)
+const SYNTHETIC_MONTHLY_DATA = (() => {
+  const months = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+  const seasonality = [0.84, 0.88, 0.96, 1.0, 1.04, 1.02, 0.95, 0.98, 1.06, 1.1, 1.12, 1.18];
+  const planFactor = [1.02, 1.0, 0.98, 1.01, 0.99, 1.03, 1.02, 0.99, 0.97, 1.01, 0.98, 0.96];
+
+  const units = [
+    { id: 'trade', nameRu: 'Оптовая торговля', baseRev: 15000000, cogsRatio: 0.72, opexBase: 2250000, da: 280000, interest: 140000 },
+    { id: 'distribution', nameRu: 'Дистрибуция', baseRev: 10500000, cogsRatio: 0.76, opexBase: 1450000, da: 220000, interest: 110000 },
+    { id: 'service', nameRu: 'Сервис и логистика', baseRev: 4500000, cogsRatio: 0.52, opexBase: 1150000, da: 150000, interest: 60000 },
+  ];
+
+  const records = [];
+  let runningCash = 18500000;
+
+  months.forEach((label, idx) => {
+    const q = Math.floor(idx / 3) + 1;
+    const seas = seasonality[idx];
+    const pf = planFactor[idx];
+
+    units.forEach((u) => {
+      const revenueFact = Math.round(u.baseRev * seas);
+      const revenuePlan = Math.round(revenueFact * pf);
+      const cogsFact = Math.round(revenueFact * u.cogsRatio);
+      const cogsPlan = Math.round(revenuePlan * (u.cogsRatio - 0.008));
+      const opexFact = Math.round(u.opexBase * (0.96 + (idx % 3) * 0.03));
+      const opexPlan = Math.round(u.opexBase * 0.98);
+      const gpFact = revenueFact - cogsFact;
+      const ebitdaFact = gpFact - opexFact;
+      const ebt = ebitdaFact - u.da - u.interest;
+      const tax = Math.max(0, Math.round(ebt * 0.2));
+      const netProfitFact = ebt - tax;
+
+      runningCash += Math.round(netProfitFact * 0.65);
+
+      records.push({
+        monthIndex: idx + 1,
+        monthLabelRu: label,
+        quarter: q,
+        unitId: u.id,
+        unitNameRu: u.nameRu,
+        revenuePlan,
+        revenueFact,
+        cogsPlan,
+        cogsFact,
+        opexPlan,
+        opexFact,
+        da: u.da,
+        interest: u.interest,
+        endingCashFact: runningCash,
+      });
+    });
+  });
+
+  return records;
+})();
+
+const BASE_CASHFLOW_WEEKS = [
+  { id: 'cf_1', titleRu: 'Оплата от ключевых сетей (Дистрибуция)', type: 'inflow', amount: 8400000, baseWeek: 1 },
+  { id: 'cf_2', titleRu: 'Закупка основной партии товара (Поставщик А)', type: 'outflow', amount: 7900000, baseWeek: 2 },
+  { id: 'cf_3', titleRu: 'Выплата заработной платы и авансов (ФОТ)', type: 'outflow', amount: 4600000, baseWeek: 2 },
+  { id: 'cf_4', titleRu: 'Поступления по оптовым контрактам', type: 'inflow', amount: 9200000, baseWeek: 3 },
+  { id: 'cf_5', titleRu: 'Налоговые платежи (НДС, страховые взносы)', type: 'outflow', amount: 5800000, baseWeek: 4 },
+  { id: 'cf_6', titleRu: 'Оплата сервисных и логистических услуг', type: 'inflow', amount: 4900000, baseWeek: 4 },
+  { id: 'cf_7', titleRu: 'Аренда складов, логистика и лизинг', type: 'outflow', amount: 3400000, baseWeek: 5 },
+  { id: 'cf_8', titleRu: 'Погашение дебиторской задолженности (Опт)', type: 'inflow', amount: 7600000, baseWeek: 6 },
+  { id: 'cf_9', titleRu: 'Пополнение складских запасов (Импорт)', type: 'outflow', amount: 6800000, baseWeek: 6 },
+  { id: 'cf_10', titleRu: 'Выручка дистрибуции (финальный транш)', type: 'inflow', amount: 8800000, baseWeek: 7 },
+  { id: 'cf_11', titleRu: 'Выплата зарплаты и премий за месяц', type: 'outflow', amount: 4700000, baseWeek: 8 },
+];
+
+const STARTING_CASH_BALANCE = 4200000;
+
+// ============================================================================
+// 4. ВСПОМОГАТЕЛЬНЫЕ UI-КОМПОНЕНТЫ
+// ============================================================================
+
+function StatusBadge({ status }) {
+  const config = {
+    selected: {
+      label: 'Выбрано',
+      cls: 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]',
+    },
+    recommended: {
+      label: 'Рекомендовано',
+      cls: 'bg-[#ED8A40]/15 text-[#B45916] border-[#ED8A40]',
+    },
+    existing: {
+      label: 'Уже имеется',
+      cls: 'bg-[#B8C7BF]/60 text-[#222824] border-[#8FA499]',
+    },
+    inactive: {
+      label: 'Не выбрано',
+      cls: 'bg-[#FAF9F6] text-[#7B837E] border-[#222824]/15',
+    },
+  }[status] || {
+    label: 'Не выбрано',
+    cls: 'bg-[#FAF9F6] text-[#7B837E] border-[#222824]/15',
+  };
+
+  return (
+    <span
+      className={`inline-flex items-center px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase border rounded-sm ${config.cls}`}
+    >
+      {config.label}
+    </span>
+  );
+}
+
+function ConfirmModal({ isOpen, title, description, confirmLabel, onConfirm, onCancel }) {
+  if (!isOpen) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#222824]/45 backdrop-blur-xs p-4 no-print"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="bg-[#FAF9F6] border border-[#222824]/15 rounded-md max-w-md w-full p-6 shadow-xl">
+        <div className="flex items-start justify-between gap-4 mb-3">
+          <h3 className="text-lg font-semibold text-[#222824]">{title}</h3>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-[#7B837E] hover:text-[#222824] p-1"
+            aria-label="Закрыть"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <p className="text-sm text-[#7B837E] leading-relaxed mb-6">{description}</p>
+        <div className="flex items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-4 py-2 text-sm font-medium text-[#222824] bg-[#F3F0EA] hover:bg-[#E5E0D6] border border-[#222824]/15 rounded-sm transition-colors"
+          >
+            Отмена
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="px-4 py-2 text-sm font-medium text-[#FAF9F6] bg-[#123F38] hover:bg-[#0D2E29] rounded-sm transition-colors"
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ArchitectureDiagram({ effectiveStatuses, onStageClick, compact = false }) {
+  const layers = [
+    {
+      id: 'SOURCES',
+      number: '00',
+      name: 'SOURCES',
+      titleRu: 'Источники клиента',
+      isSource: true,
+      modules: [],
+    },
+    ...STAGES.map((st) => ({
+      ...st,
+      modules: CORE_MODULES.filter((m) => m.stageId === st.id),
+    })),
+  ];
+
+  return (
+    <div className="w-full overflow-x-auto pb-2">
+      <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 min-w-[640px]`}>
+        {layers.map((layer) => {
+          const hasSelected = layer.modules.some((m) => effectiveStatuses[m.id] === 'selected');
+          const hasExisting = layer.modules.some((m) => effectiveStatuses[m.id] === 'existing');
+          const hasRecommended = layer.modules.some((m) => effectiveStatuses[m.id] === 'recommended');
+
+          let panelStyle =
+            'bg-[#FAF9F6]/70 border-[#222824]/12 text-[#222824] backdrop-blur-sm';
+          if (layer.isSource) {
+            panelStyle = 'bg-[#F3F0EA] border-dashed border-[#222824]/25 text-[#222824]';
+          } else if (hasSelected) {
+            panelStyle = 'bg-[#123F38] border-[#123F38] text-[#FAF9F6] shadow-sm';
+          } else if (hasExisting) {
+            panelStyle = 'bg-[#B8C7BF]/75 border-[#8FA499] text-[#222824]';
+          } else if (hasRecommended) {
+            panelStyle = 'bg-[#FAF9F6] border-[#ED8A40] text-[#222824]';
+          }
+
+          return (
+            <button
+              key={layer.id}
+              type="button"
+              onClick={() => !layer.isSource && onStageClick && onStageClick(layer.id)}
+              disabled={layer.isSource || !onStageClick}
+              className={`text-left p-3 rounded-sm border transition-all duration-300 flex flex-col justify-between ${
+                compact ? 'min-h-[112px]' : 'min-h-[148px]'
+              } ${panelStyle} ${!layer.isSource && onStageClick ? 'hover:translate-y-[-2px] cursor-pointer' : 'cursor-default'}`}
+            >
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span
+                    className={`text-xs font-bold tabular-nums ${
+                      hasSelected ? 'text-[#ED8A40]' : layer.isSource ? 'text-[#7B837E]' : 'text-[#ED8A40]'
+                    }`}
+                  >
+                    {layer.number}
+                  </span>
+                  <span
+                    className={`text-[10px] font-semibold tracking-wider uppercase ${
+                      hasSelected ? 'text-[#FAF9F6]/80' : 'text-[#7B837E]'
+                    }`}
+                  >
+                    {layer.name}
+                  </span>
+                </div>
+                <div
+                  className={`text-xs font-semibold leading-snug mb-2 ${
+                    hasSelected ? 'text-[#FAF9F6]' : 'text-[#222824]'
+                  }`}
+                >
+                  {layer.titleRu}
+                </div>
+              </div>
+
+              {layer.isSource ? (
+                <div className="flex flex-wrap gap-1">
+                  {['1С / ERP', 'CRM', 'Банки', 'Excel'].map((src) => (
+                    <span
+                      key={src}
+                      className="text-[10px] px-1.5 py-0.5 bg-[#FAF9F6] border border-[#222824]/15 rounded-sm text-[#7B837E]"
+                    >
+                      {src}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {layer.modules.map((m) => {
+                    const st = effectiveStatuses[m.id] || 'inactive';
+                    const dotColor =
+                      st === 'selected'
+                        ? 'bg-[#ED8A40]'
+                        : st === 'existing'
+                        ? 'bg-[#123F38]'
+                        : st === 'recommended'
+                        ? 'bg-[#ED8A40] ring-2 ring-[#ED8A40]/30'
+                        : 'bg-[#222824]/20';
+
+                    return (
+                      <div
+                        key={m.id}
+                        className={`flex items-center gap-1.5 text-[11px] truncate ${
+                          st === 'inactive'
+                            ? hasSelected
+                              ? 'text-[#FAF9F6]/45'
+                              : 'text-[#7B837E]'
+                            : hasSelected
+                            ? 'text-[#FAF9F6] font-medium'
+                            : 'text-[#222824] font-medium'
+                        }`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}`} />
+                        <span className="truncate">{m.name}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 5. РАЗДЕЛ 1: ОБЗОР (DISCOVER) — HERO, ДИАГНОСТИКА, 7 ПРЕСЕТОВ
+// ============================================================================
+
+function DiscoverView({
+  diagnostic,
+  setDiagnostic,
+  onApplyDiagnostic,
+  onApplyPreset,
+  onNavigate,
+  activePresetId,
+}) {
+  const [activeStageIdx, setActiveStageIdx] = useState(0);
+  const [diagCalculated, setDiagCalculated] = useState(false);
+
+  const diagResult = useMemo(() => computeDiagnosticRecommendations(diagnostic), [diagnostic]);
+  const recommendedList = useMemo(
+    () =>
+      Object.entries(diagResult.recommended).map(([id, reason]) => ({
+        module: CORE_MODULES.find((m) => m.id === id),
+        reason,
+      })),
+    [diagResult]
+  );
+
+  const togglePain = (painId) => {
+    setDiagnostic((prev) => {
+      const exists = prev.painPoints.includes(painId);
+      return {
+        ...prev,
+        painPoints: exists
+          ? prev.painPoints.filter((p) => p !== painId)
+          : [...prev.painPoints, painId],
+      };
+    });
+  };
+
+  return (
+    <div className="space-y-16">
+      {/* HERO SECTION */}
+      <section className="relative pt-4 pb-10 border-b border-[#222824]/10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FAF9F6] border border-[#222824]/12 rounded-sm text-xs font-medium text-[#7B837E]">
+              <span className="w-2 h-2 rounded-full bg-[#ED8A40]" />
+              <span>Интерактивный конструктор финансовых систем • v1.0</span>
+            </div>
+
+            <div className="space-y-3">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#222824] leading-[1.12]">
+                От данных к решениям
+              </h1>
+              <p className="text-sm uppercase tracking-[0.18em] text-[#ED8A40] font-semibold">
+                From Data to Decisions
+              </p>
+            </div>
+
+            <p className="text-base sm:text-lg text-[#7B837E] leading-relaxed max-w-2xl">
+              Модульная финансовая архитектура для компаний с оборотом 50 млн — 2 млрд ₽.
+              Соберите персональную конфигурацию от интеграции источников до дашбордов,
+              бюджетирования и прогноза ликвидности с прозрачным расчётом стоимости и сроков.
+            </p>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <a
+                href="#express-diagnostic"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-sm font-medium rounded-sm transition-colors"
+              >
+                <Sparkles className="w-4 h-4 text-[#ED8A40]" />
+                Пройти экспресс-диагностику
+              </a>
+              <button
+                type="button"
+                onClick={() => onNavigate('build')}
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#FAF9F6] hover:bg-[#E9E4DB] text-[#222824] border border-[#222824]/20 text-sm font-medium rounded-sm transition-colors"
+              >
+                Собрать решение вручную
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('experience')}
+                className="inline-flex items-center gap-2 px-5 py-3 bg-transparent hover:bg-[#FAF9F6] text-[#123F38] border border-[#123F38]/25 text-sm font-medium rounded-sm transition-colors"
+              >
+                <PlayCircle className="w-4 h-4" />
+                Открыть демо-среду
+              </button>
+            </div>
+          </div>
+
+          {/* ARCHITECTURAL GLASS PANEL PREVIEW */}
+          <div className="lg:col-span-5">
+            <div className="bg-[#FAF9F6]/80 backdrop-blur-md border border-[#222824]/12 rounded-sm p-6 relative overflow-hidden">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#7B837E] mb-4 flex items-center justify-between">
+                <span>Сквозная архитектура NEXORA</span>
+                <span className="text-[#ED8A40] tabular-nums">5 слоёв • 12 модулей</span>
+              </div>
+
+              <div className="space-y-2">
+                {STAGES.map((st, idx) => {
+                  const active = activeStageIdx === idx;
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setActiveStageIdx(idx)}
+                      className={`w-full text-left px-4 py-3 rounded-sm border transition-all flex items-center justify-between ${
+                        active
+                          ? 'bg-[#123F38] border-[#123F38] text-[#FAF9F6]'
+                          : 'bg-[#F3F0EA]/70 border-[#222824]/10 text-[#222824] hover:border-[#123F38]/40'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-bold text-[#ED8A40] tabular-nums">
+                          {st.number}
+                        </span>
+                        <div>
+                          <div className="text-xs font-bold tracking-wider uppercase">{st.name}</div>
+                          <div
+                            className={`text-xs ${
+                              active ? 'text-[#FAF9F6]/80' : 'text-[#7B837E]'
+                            }`}
+                          >
+                            {st.titleRu}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[11px] tabular-nums ${
+                          active ? 'text-[#FAF9F6]/75' : 'text-[#7B837E]'
+                        }`}
+                      >
+                        {CORE_MODULES.filter((m) => m.stageId === st.id).length} мод.
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 pt-4 border-t border-[#222824]/10 text-xs text-[#7B837E] leading-relaxed">
+                <span className="font-semibold text-[#222824]">
+                  {STAGES[activeStageIdx].number} {STAGES[activeStageIdx].name}:{' '}
+                </span>
+                {STAGES[activeStageIdx].descRu}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* EXPRESS DIAGNOSTIC */}
+      <section id="express-diagnostic" className="scroll-mt-24">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-widest text-[#ED8A40] mb-1">
+              Сценарий 1 • Персональный подбор
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-semibold text-[#222824]">
+              Экспресс-диагностика финансового контура
+            </h2>
+          </div>
+          <p className="text-sm text-[#7B837E] max-w-md">
+            Ответьте на 5 вопросов — детерминированный алгоритм определит оптимальный набор модулей и объяснит каждую рекомендацию.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-6 space-y-6">
+            {/* Q1 & Q2 */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#7B837E] mb-2">
+                  1. Масштаб бизнеса (оборот в год)
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  {[
+                    { id: '50-200', label: '50 – 200 млн ₽' },
+                    { id: '200-500', label: '200 – 500 млн ₽ (фокус)' },
+                    { id: '500-2000', label: '500 млн – 2 млрд ₽' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setDiagnostic((p) => ({ ...p, turnover: opt.id }))}
+                      className={`text-left px-3 py-2 text-sm rounded-sm border transition-colors ${
+                        diagnostic.turnover === opt.id
+                          ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                          : 'bg-[#F3F0EA]/60 text-[#222824] border-[#222824]/12 hover:border-[#123F38]/40'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#7B837E] mb-2">
+                  2. Количество юридических лиц
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  {[
+                    { id: '1', label: '1 юридическое лицо' },
+                    { id: '2-3', label: '2 – 3 юрлица (небольшая группа)' },
+                    { id: '4+', label: '4 и более юрлиц (холдинг)' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setDiagnostic((p) => ({ ...p, legalEntities: opt.id }))}
+                      className={`text-left px-3 py-2 text-sm rounded-sm border transition-colors ${
+                        diagnostic.legalEntities === opt.id
+                          ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                          : 'bg-[#F3F0EA]/60 text-[#222824] border-[#222824]/12 hover:border-[#123F38]/40'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Q3 & Q4 */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#7B837E] mb-2">
+                  3. Текущие источники данных
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  {[
+                    { id: 'chaos', label: 'Разрозненные таблицы Excel и базы 1С' },
+                    { id: 'basic_systems', label: '1–2 учётные системы, нужна связка' },
+                    { id: 'dwh_exists', label: 'Уже есть единое хранилище (DWH)' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setDiagnostic((p) => ({ ...p, dataMaturity: opt.id }))}
+                      className={`text-left px-3 py-2 text-sm rounded-sm border transition-colors ${
+                        diagnostic.dataMaturity === opt.id
+                          ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                          : 'bg-[#F3F0EA]/60 text-[#222824] border-[#222824]/12 hover:border-[#123F38]/40'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#7B837E] mb-2">
+                  4. Состояние управленческой отчётности
+                </label>
+                <div className="grid grid-cols-1 gap-2">
+                  {[
+                    { id: 'none', label: 'Нет единой системы / фрагментарно' },
+                    { id: 'excel', label: 'Ведётся в Excel, много ручного труда' },
+                    { id: 'automated', label: 'Уже выстроена и автоматизирована' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setDiagnostic((p) => ({ ...p, reportingState: opt.id }))}
+                      className={`text-left px-3 py-2 text-sm rounded-sm border transition-colors ${
+                        diagnostic.reportingState === opt.id
+                          ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                          : 'bg-[#F3F0EA]/60 text-[#222824] border-[#222824]/12 hover:border-[#123F38]/40'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Q5 Pain points */}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#7B837E] mb-2">
+                5. Ключевые боли и цели (выберите один или несколько вариантов)
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { id: 'no_exec_view', label: 'Нет единой картины для собственника' },
+                  { id: 'manual_reporting', label: 'Долгая ручная сборка отчётов' },
+                  { id: 'cash_gaps', label: 'Риск кассовых разрывов' },
+                  { id: 'no_budgeting', label: 'Нет бюджетов и план-факта' },
+                  { id: 'no_margin_analytics', label: 'Непонятна маржа по направлениям' },
+                  { id: 'no_scenarios', label: 'Нужен просчёт сценариев развития' },
+                  { id: 'need_ai', label: 'Быстрые ответы по KPI через ИИ' },
+                ].map((pain) => {
+                  const active = diagnostic.painPoints.includes(pain.id);
+                  return (
+                    <button
+                      key={pain.id}
+                      type="button"
+                      onClick={() => togglePain(pain.id)}
+                      className={`px-3 py-2 text-xs sm:text-sm rounded-sm border transition-colors flex items-center gap-1.5 ${
+                        active
+                          ? 'bg-[#ED8A40]/15 border-[#ED8A40] text-[#222824] font-medium'
+                          : 'bg-[#F3F0EA]/60 border-[#222824]/12 text-[#7B837E] hover:text-[#222824]'
+                      }`}
+                    >
+                      {active && <Check className="w-3.5 h-3.5 text-[#ED8A40]" />}
+                      {pain.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setDiagCalculated(true)}
+                className="px-5 py-2.5 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-sm font-medium rounded-sm transition-colors"
+              >
+                Сформировать рекомендации
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDiagnostic({
+                    turnover: '200-500',
+                    legalEntities: null,
+                    dataMaturity: null,
+                    reportingState: null,
+                    painPoints: [],
+                  });
+                  setDiagCalculated(false);
+                }}
+                className="px-4 py-2.5 text-sm text-[#7B837E] hover:text-[#222824] transition-colors"
+              >
+                Очистить ответы
+              </button>
+            </div>
+          </div>
+
+          {/* DIAGNOSTIC RESULT CARD */}
+          <div className="lg:col-span-4 bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-6 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-base font-semibold text-[#222824]">Результат диагностики</h3>
+                <span className="text-xs font-semibold text-[#ED8A40] tabular-nums">
+                  {recommendedList.length} рек.
+                </span>
+              </div>
+
+              {!diagCalculated && recommendedList.length === 0 ? (
+                <div className="py-8 text-center text-sm text-[#7B837E] border border-dashed border-[#222824]/15 rounded-sm px-4">
+                  Выберите параметры компании слева, чтобы получить обоснованный состав модулей.
+                </div>
+              ) : recommendedList.length === 0 ? (
+                <div className="py-6 text-sm text-[#7B837E]">
+                  Отметьте хотя бы один параметр или задачу, чтобы алгоритм подобрал модули.
+                </div>
+              ) : (
+                <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+                  {recommendedList.map(({ module, reason }) => (
+                    <div
+                      key={module.id}
+                      className="p-3 bg-[#F3F0EA]/70 border-l-2 border-[#ED8A40] rounded-r-sm"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="text-sm font-semibold text-[#222824]">{module.name}</span>
+                        <span className="text-xs font-medium text-[#7B837E] tabular-nums">
+                          {formatRub(module.price)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#7B837E] leading-relaxed">{reason}</p>
+                    </div>
+                  ))}
+                  {diagResult.suggestedExisting.length > 0 && (
+                    <div className="p-3 bg-[#B8C7BF]/35 border border-[#8FA499] rounded-sm text-xs text-[#222824]">
+                      <span className="font-semibold">Учтём как «Уже имеется»: </span>
+                      {diagResult.suggestedExisting
+                        .map((id) => CORE_MODULES.find((m) => m.id === id)?.name)
+                        .join(', ')}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="pt-5 mt-5 border-t border-[#222824]/10">
+              <button
+                type="button"
+                disabled={recommendedList.length === 0 && diagResult.suggestedExisting.length === 0}
+                onClick={() => onApplyDiagnostic(diagResult)}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#ED8A40] hover:bg-[#D97930] disabled:bg-[#B8C7BF]/50 disabled:text-[#7B837E] text-[#FAF9F6] text-sm font-semibold rounded-sm transition-colors"
+              >
+                Перенести в конструктор
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <p className="text-[11px] text-[#7B837E] mt-2 text-center">
+                Модули получат статус «Рекомендовано» (0 ₽ до вашего выбора)
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7 READY CONFIGURATIONS */}
+      <section>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-widest text-[#ED8A40] mb-1">
+              Сценарий 2 • Быстрый старт
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-semibold text-[#222824]">
+              7 готовых конфигураций решений
+            </h2>
+          </div>
+          <p className="text-sm text-[#7B837E] max-w-md">
+            Проверенные связки модулей с уже учтённой пакетной скидкой. Любой пакет можно донастроить в конструкторе.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {PRESET_CONFIGS.map((preset) => {
+            const mods = preset.moduleIds.map((id) => CORE_MODULES.find((m) => m.id === id));
+            const raw = mods.reduce((s, m) => s + m.price, 0);
+            const rate = getDiscountRate(mods.length);
+            const net = raw - Math.round(raw * rate);
+            const isActive = activePresetId === preset.id;
+
+            return (
+              <div
+                key={preset.id}
+                className={`bg-[#FAF9F6] border rounded-sm p-5 flex flex-col justify-between transition-all ${
+                  isActive
+                    ? 'border-[#123F38] ring-1 ring-[#123F38]'
+                    : 'border-[#222824]/12 hover:border-[#123F38]/40'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-semibold text-[#222824]">{preset.nameRu}</h3>
+                      <div className="text-xs font-medium text-[#7B837E]">{preset.nameEn}</div>
+                    </div>
+                    <span className="px-2 py-0.5 text-[11px] font-bold bg-[#ED8A40]/15 text-[#B45916] rounded-sm tabular-nums shrink-0">
+                      −{Math.round(rate * 100)}%
+                    </span>
+                  </div>
+
+                  <div className="text-xs text-[#7B837E] space-y-1.5 pt-1">
+                    <p>
+                      <span className="font-semibold text-[#222824]">Для кого:</span> {preset.forWhomRu}
+                    </p>
+                    <p>
+                      <span className="font-semibold text-[#222824]">Задача:</span> {preset.problemRu}
+                    </p>
+                    <p>
+                      <span className="font-semibold text-[#222824]">Результат:</span> {preset.resultRu}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-2">
+                    {mods.map((m) => (
+                      <span
+                        key={m.id}
+                        className="text-[11px] px-2 py-0.5 bg-[#F3F0EA] border border-[#222824]/12 text-[#222824] rounded-sm font-medium"
+                      >
+                        {m.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-[#222824]/10 flex items-end justify-between gap-3">
+                  <div>
+                    <div className="text-xs text-[#7B837E] line-through tabular-nums">
+                      {formatRub(raw)}
+                    </div>
+                    <div className="text-xl font-bold text-[#123F38] tabular-nums">
+                      {formatRub(net)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onApplyPreset(preset)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-sm transition-colors ${
+                      isActive
+                        ? 'bg-[#123F38] text-[#FAF9F6]'
+                        : 'bg-[#F3F0EA] hover:bg-[#123F38] text-[#222824] hover:text-[#FAF9F6] border border-[#222824]/15'
+                    }`}
+                  >
+                    {isActive ? 'Выбрано' : 'Настроить решение'}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// ============================================================================
+// 6. РАЗДЕЛ 2: КОНСТРУКТОР (BUILD — SOLUTION BUILDER)
+// ============================================================================
+
+function BuilderView({
+  moduleStatuses,
+  effectiveStatuses,
+  reasons,
+  riskWarnings,
+  summary,
+  addonQuantities,
+  selectedSupportIds,
+  onSetModuleStatus,
+  onSetAddonQty,
+  onToggleSupport,
+  onApplyPreset,
+  onRequestReset,
+  onNavigate,
+  activePresetId,
+}) {
+  const scrollToStage = (stageId) => {
+    const el = document.getElementById(`stage-section-${stageId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* HEADER + QUICK PRESETS */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#222824]/10 pb-6">
+        <div>
+          <div className="text-xs font-bold uppercase tracking-widest text-[#ED8A40] mb-1">
+            Solution Builder
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-semibold text-[#222824]">
+            Конструктор финансовой архитектуры
+          </h2>
+          <p className="text-sm text-[#7B837E] mt-1">
+            Выбирайте модули, отмечайте уже имеющуюся инфраструктуру и настраивайте параметры внедрения.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-[#7B837E] mr-1">Быстрый пресет:</span>
+          {PRESET_CONFIGS.slice(0, 4).map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => onApplyPreset(p)}
+              className={`px-2.5 py-1.5 text-xs rounded-sm border transition-colors ${
+                activePresetId === p.id
+                  ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                  : 'bg-[#FAF9F6] text-[#222824] border-[#222824]/15 hover:border-[#123F38]'
+              }`}
+            >
+              {p.nameEn}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* LIVE VISUAL ARCHITECTURE */}
+      <div className="bg-[#FAF9F6]/70 backdrop-blur-sm border border-[#222824]/12 rounded-sm p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#123F38]" />
+            <h3 className="text-sm font-semibold text-[#222824]">
+              Живая схема вашей архитектуры
+            </h3>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#7B837E]">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#123F38]" /> Выбрано (в смете)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#B8C7BF] border border-[#8FA499]" /> Уже имеется (0 ₽)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm border border-[#ED8A40] bg-[#FAF9F6]" /> Рекомендовано
+            </span>
+          </div>
+        </div>
+        <ArchitectureDiagram effectiveStatuses={effectiveStatuses} onStageClick={scrollToStage} />
+      </div>
+
+      {/* MAIN 12-COL GRID: MODULES LEFT, STICKY ESTIMATE RIGHT */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-8 space-y-8">
+          {/* 5 STAGES WITH 12 MODULES */}
+          {STAGES.map((stage) => {
+            const stageModules = CORE_MODULES.filter((m) => m.stageId === stage.id);
+            return (
+              <div
+                key={stage.id}
+                id={`stage-section-${stage.id}`}
+                className="scroll-mt-24 space-y-3"
+              >
+                <div className="flex items-baseline gap-3 border-b border-[#222824]/10 pb-2">
+                  <span className="text-lg font-bold text-[#ED8A40] tabular-nums">
+                    {stage.number}
+                  </span>
+                  <span className="text-sm font-bold tracking-wider uppercase text-[#222824]">
+                    {stage.name}
+                  </span>
+                  <span className="text-xs text-[#7B837E] hidden sm:inline">
+                    — {stage.titleRu}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {stageModules.map((mod) => {
+                    const status = effectiveStatuses[mod.id] || 'inactive';
+                    const reason = reasons[mod.id];
+
+                    const cardClass =
+                      status === 'selected'
+                        ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38] shadow-sm'
+                        : status === 'existing'
+                        ? 'bg-[#B8C7BF]/45 text-[#222824] border-[#8FA499]'
+                        : status === 'recommended'
+                        ? 'bg-[#FAF9F6] text-[#222824] border-[#ED8A40]'
+                        : 'bg-[#FAF9F6] text-[#222824] border-[#222824]/12 hover:border-[#222824]/30';
+
+                    return (
+                      <div
+                        key={mod.id}
+                        className={`rounded-sm border p-4 flex flex-col justify-between transition-all ${cardClass}`}
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-2 mb-2">
+                            <div>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h4 className="text-base font-semibold">{mod.name}</h4>
+                                {mod.isDemoOnly && (
+                                  <span
+                                    className={`text-[10px] px-1.5 py-0.5 rounded-sm font-semibold uppercase ${
+                                      status === 'selected'
+                                        ? 'bg-[#ED8A40] text-[#FAF9F6]'
+                                        : 'bg-[#222824]/10 text-[#222824]'
+                                    }`}
+                                  >
+                                    Демо-прототип
+                                  </span>
+                                )}
+                              </div>
+                              <div
+                                className={`text-[11px] mt-0.5 ${
+                                  status === 'selected' ? 'text-[#FAF9F6]/70' : 'text-[#7B837E]'
+                                }`}
+                              >
+                                {mod.baseScopeRu}
+                              </div>
+                            </div>
+                            <StatusBadge status={status} />
+                          </div>
+
+                          <p
+                            className={`text-xs leading-relaxed mb-3 ${
+                              status === 'selected' ? 'text-[#FAF9F6]/85' : 'text-[#7B837E]'
+                            }`}
+                          >
+                            {mod.shortDescRu}
+                          </p>
+
+                          {status === 'recommended' && reason && (
+                            <div className="mb-3 p-2.5 bg-[#ED8A40]/12 border-l-2 border-[#ED8A40] text-[11px] text-[#222824] leading-snug">
+                              <span className="font-semibold text-[#B45916]">Почему рекомендовано: </span>
+                              {reason}
+                            </div>
+                          )}
+                        </div>
+
+                        <div
+                          className={`pt-3 mt-2 border-t flex items-center justify-between gap-2 ${
+                            status === 'selected' ? 'border-[#FAF9F6]/15' : 'border-[#222824]/10'
+                          }`}
+                        >
+                          <div>
+                            <div className="text-sm font-bold tabular-nums">
+                              {status === 'existing' ? '0 ₽' : formatRub(mod.price)}
+                            </div>
+                            <div
+                              className={`text-[11px] tabular-nums ${
+                                status === 'selected' ? 'text-[#FAF9F6]/70' : 'text-[#7B837E]'
+                              }`}
+                            >
+                              {mod.minWeeks}–{mod.maxWeeks} нед.
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onSetModuleStatus(
+                                  mod.id,
+                                  moduleStatuses[mod.id] === 'selected' ? 'inactive' : 'selected'
+                                )
+                              }
+                              className={`px-3 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
+                                status === 'selected'
+                                  ? 'bg-[#FAF9F6] text-[#123F38] hover:bg-[#F3F0EA]'
+                                  : status === 'recommended'
+                                  ? 'bg-[#ED8A40] text-[#FAF9F6] hover:bg-[#D97930]'
+                                  : 'bg-[#123F38] text-[#FAF9F6] hover:bg-[#0D2E29]'
+                              }`}
+                            >
+                              {status === 'selected' ? 'Убрать' : 'Выбрать'}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onSetModuleStatus(
+                                  mod.id,
+                                  moduleStatuses[mod.id] === 'existing' ? 'inactive' : 'existing'
+                                )
+                              }
+                              title="Отметить, что этот модуль уже реализован в вашей компании (0 ₽)"
+                              className={`px-2.5 py-1.5 text-xs font-medium rounded-sm border transition-colors ${
+                                status === 'existing'
+                                  ? 'bg-[#222824] text-[#FAF9F6] border-[#222824]'
+                                  : status === 'selected'
+                                  ? 'bg-transparent text-[#FAF9F6]/85 border-[#FAF9F6]/30 hover:bg-[#FAF9F6]/10'
+                                  : 'bg-[#F3F0EA] text-[#222824] border-[#222824]/15 hover:bg-[#B8C7BF]/50'
+                              }`}
+                            >
+                              Уже есть
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* CONTEXTUAL ADD-ONS */}
+          <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-[#222824]">
+                  Дополнительные опции к выбранным модулям
+                </h3>
+                <p className="text-xs text-[#7B837E]">
+                  Показываются контекстно. Пакетная скидка на дополнительные опции не распространяется.
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-[#123F38] tabular-nums">
+                {formatRub(summary.addonsTotal)}
+              </span>
+            </div>
+
+            {summary.activeAddons.length === 0 ? (
+              <div className="p-4 bg-[#F3F0EA]/60 border border-dashed border-[#222824]/15 rounded-sm text-xs text-[#7B837E]">
+                Выберите хотя бы один основной модуль выше, чтобы увидеть доступные дополнительные опции.
+              </div>
+            ) : (
+              <div className="divide-y divide-[#222824]/10">
+                {summary.activeAddons.map((opt) => (
+                  <div
+                    key={opt.id}
+                    className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div>
+                      <div className="text-sm font-medium text-[#222824]">{opt.nameRu}</div>
+                      <div className="text-xs text-[#7B837E] tabular-nums">
+                        {opt.isFromPrice ? 'от ' : ''}
+                        {formatRub(opt.unitPrice)}
+                        {opt.inputType === 'counter' ? ' / ед.' : ''}
+                      </div>
+                    </div>
+
+                    {opt.inputType === 'boolean' ? (
+                      <button
+                        type="button"
+                        onClick={() => onSetAddonQty(opt.id, opt.qty > 0 ? 0 : 1)}
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-sm border transition-colors self-start sm:self-auto ${
+                          opt.qty > 0
+                            ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                            : 'bg-[#F3F0EA] text-[#222824] border-[#222824]/15 hover:border-[#123F38]'
+                        }`}
+                      >
+                        {opt.qty > 0 ? 'Добавлено' : 'Добавить'}
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <button
+                          type="button"
+                          onClick={() => onSetAddonQty(opt.id, Math.max(0, opt.qty - 1))}
+                          disabled={opt.qty === 0}
+                          className="w-7 h-7 flex items-center justify-center bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-[#222824] disabled:opacity-40 hover:bg-[#E5E0D6]"
+                          aria-label="Уменьшить"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="w-7 text-center text-sm font-semibold tabular-nums text-[#222824]">
+                          {opt.qty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onSetAddonQty(opt.id, Math.min(opt.maxQty, opt.qty + 1))}
+                          disabled={opt.qty >= opt.maxQty}
+                          className="w-7 h-7 flex items-center justify-center bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-[#222824] disabled:opacity-40 hover:bg-[#E5E0D6]"
+                          aria-label="Увеличить"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* MONTHLY SUPPORT */}
+          <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5 space-y-4">
+            <div>
+              <h3 className="text-base font-semibold text-[#222824]">
+                Ежемесячное сопровождение (опционально)
+              </h3>
+              <p className="text-xs text-[#7B837E]">
+                Рассчитывается отдельно от разового внедрения, пакетная скидка не применяется.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {SUPPORT_PLANS.map((plan) => {
+                const active = selectedSupportIds.includes(plan.id);
+                return (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    onClick={() => onToggleSupport(plan.id)}
+                    className={`text-left p-4 rounded-sm border transition-all ${
+                      active
+                        ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                        : 'bg-[#F3F0EA]/60 text-[#222824] border-[#222824]/12 hover:border-[#123F38]/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-sm font-semibold">{plan.nameRu}</span>
+                      <span
+                        className={`w-4 h-4 rounded-sm border flex items-center justify-center ${
+                          active ? 'bg-[#ED8A40] border-[#ED8A40]' : 'border-[#222824]/30'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3 text-[#FAF9F6]" />}
+                      </span>
+                    </div>
+                    <p
+                      className={`text-xs leading-relaxed mb-3 ${
+                        active ? 'text-[#FAF9F6]/80' : 'text-[#7B837E]'
+                      }`}
+                    >
+                      {plan.descRu}
+                    </p>
+                    <div className="text-sm font-bold tabular-nums">
+                      от {formatRub(plan.monthlyPrice)} / мес.
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT STICKY SUMMARY */}
+        <div className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          {/* RISK WARNINGS */}
+          {riskWarnings.length > 0 && (
+            <div className="bg-[#FAF9F6] border border-[#ED8A40] rounded-sm p-4 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B45916]">
+                <AlertTriangle className="w-4 h-4 text-[#ED8A40]" />
+                Архитектурные рекомендации ({riskWarnings.length})
+              </div>
+              {riskWarnings.map((w) => (
+                <div
+                  key={w.id}
+                  className="text-xs text-[#222824] space-y-2 pt-2 border-t border-[#ED8A40]/20 first:border-t-0 first:pt-0"
+                >
+                  <p className="leading-relaxed">{w.message}</p>
+                  {w.type === 'dependency' && (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onSetModuleStatus(w.recommendedId, 'selected')}
+                        className="px-2.5 py-1 bg-[#123F38] text-[#FAF9F6] rounded-sm font-medium hover:bg-[#0D2E29]"
+                      >
+                        + Добавить {CORE_MODULES.find((m) => m.id === w.recommendedId)?.name}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSetModuleStatus(w.recommendedId, 'existing')}
+                        className="px-2.5 py-1 bg-[#B8C7BF]/60 text-[#222824] rounded-sm font-medium hover:bg-[#B8C7BF]"
+                      >
+                        Уже имеется
+                      </button>
+                    </div>
+                  )}
+                  {w.type === 'duplication' && (
+                    <button
+                      type="button"
+                      onClick={() => onSetModuleStatus(w.removeId, 'inactive')}
+                      className="px-2.5 py-1 bg-[#F3F0EA] border border-[#222824]/20 text-[#222824] rounded-sm font-medium hover:bg-[#E5E0D6]"
+                    >
+                      Убрать {CORE_MODULES.find((m) => m.id === w.removeId)?.name}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* ESTIMATE CARD */}
+          <div className="bg-[#FAF9F6] border border-[#222824]/15 rounded-sm p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#222824]/10 pb-3">
+              <h3 className="text-base font-semibold text-[#222824]">Сводка конфигурации</h3>
+              <span className="text-xs font-semibold text-[#7B837E] tabular-nums">
+                {summary.selectedCount} мод.
+              </span>
+            </div>
+
+            {summary.selectedCount === 0 ? (
+              <p className="text-xs text-[#7B837E] py-3">
+                Пока не выбран ни один модуль. Отметьте нужные блоки слева или выберите готовый пакет.
+              </p>
+            ) : (
+              <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                {summary.selectedModules.map((m) => (
+                  <div key={m.id} className="flex items-center justify-between text-xs">
+                    <span className="text-[#222824] font-medium truncate pr-2">{m.name}</span>
+                    <span className="text-[#7B837E] tabular-nums shrink-0">
+                      {formatRub(m.price)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {summary.existingModules.length > 0 && (
+              <div className="pt-2 border-t border-[#222824]/10 space-y-1">
+                <div className="text-[11px] font-semibold text-[#7B837E] uppercase">
+                  Уже имеется у клиента (0 ₽)
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {summary.existingModules.map((m) => (
+                    <span
+                      key={m.id}
+                      className="text-[11px] px-2 py-0.5 bg-[#B8C7BF]/50 text-[#222824] rounded-sm"
+                    >
+                      {m.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* COST BREAKDOWN */}
+            <div className="pt-3 border-t border-[#222824]/10 space-y-2 text-xs">
+              <div className="flex justify-between text-[#7B837E]">
+                <span>База модулей</span>
+                <span className="tabular-nums">{formatRub(summary.modulesRaw)}</span>
+              </div>
+              <div className="flex justify-between text-[#123F38] font-medium">
+                <span>Пакетная скидка ({Math.round(summary.discountRate * 100)}%)</span>
+                <span className="tabular-nums">
+                  {summary.discountAmount > 0 ? `−${formatRub(summary.discountAmount)}` : '0 ₽'}
+                </span>
+              </div>
+              {summary.addonsTotal > 0 && (
+                <div className="flex justify-between text-[#7B837E]">
+                  <span>Доп. опции (без скидки)</span>
+                  <span className="tabular-nums">
+                    {summary.hasFromPrice ? 'от ' : ''}
+                    {formatRub(summary.addonsTotal)}
+                  </span>
+                </div>
+              )}
+
+              <div className="text-[11px] px-2.5 py-1.5 bg-[#F3F0EA] text-[#7B837E] rounded-sm">
+                {getNextDiscountHint(summary.selectedCount)}
+              </div>
+            </div>
+
+            {/* TOTALS */}
+            <div className="pt-3 border-t border-[#222824]/15 space-y-2">
+              <div className="flex items-baseline justify-between">
+                <span className="text-sm font-semibold text-[#222824]">Итого внедрение</span>
+                <span className="text-2xl font-bold text-[#123F38] tabular-nums">
+                  {summary.hasFromPrice ? 'от ' : ''}
+                  {formatRub(summary.oneTimeTotal)}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between text-xs text-[#7B837E]">
+                <span className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#ED8A40]" />
+                  Срок (с учётом параллельности)
+                </span>
+                <span className="font-semibold text-[#222824] tabular-nums">
+                  {summary.selectedCount > 0 ? `${summary.minWeeks}–${summary.maxWeeks} нед.` : '—'}
+                </span>
+              </div>
+
+              {summary.monthlyTotal > 0 && (
+                <div className="flex items-center justify-between text-xs pt-2 border-t border-[#222824]/10">
+                  <span className="text-[#7B837E]">Ежемесячное сопровождение</span>
+                  <span className="font-semibold text-[#222824] tabular-nums">
+                    от {formatRub(summary.monthlyTotal)} / мес.
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* ACTIONS */}
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('proposal')}
+                className="w-full py-2.5 px-4 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-sm font-semibold rounded-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <FileText className="w-4 h-4" />
+                Сформировать КП
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('impact')}
+                className="w-full py-2 px-4 bg-[#F3F0EA] hover:bg-[#E5E0D6] text-[#222824] border border-[#222824]/15 text-xs font-semibold rounded-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <Calculator className="w-3.5 h-3.5" />
+                Оценить окупаемость (ROI)
+              </button>
+              <button
+                type="button"
+                onClick={onRequestReset}
+                className="w-full py-1.5 text-xs text-[#7B837E] hover:text-[#222824] flex items-center justify-center gap-1.5"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Сбросить конфигурацию
+              </button>
+            </div>
+
+            {/* NOTES */}
+            <div className="pt-3 border-t border-[#222824]/10 text-[11px] text-[#7B837E] space-y-1 leading-snug">
+              <p>• Предварительная оценка. Налоговый режим уточняется при финальном КП.</p>
+              <p>• Сторонние лицензии (BI, облако, коннекторы) рассчитываются отдельно.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 7. РАЗДЕЛ 3: ДЕМО-СРЕДА (EXPERIENCE — 3 ИНТЕРАКТИВНЫХ ИНСТРУМЕНТА)
+// ============================================================================
+
+function ExperienceView({ cashShifts, setCashShifts, scenario, setScenario }) {
+  const [subTab, setSubTab] = useState('dashboard');
+  const [periodFilter, setPeriodFilter] = useState('YEAR'); // YEAR | Q1 | Q2 | Q3 | Q4
+  const [unitFilter, setUnitFilter] = useState('ALL'); // ALL | trade | distribution | service
+
+  // --- 1. EXECUTIVE DASHBOARD COMPUTATIONS ---
+  const dashboardData = useMemo(() => {
+    const filtered = SYNTHETIC_MONTHLY_DATA.filter((r) => {
+      const qMatch = periodFilter === 'YEAR' || `Q${r.quarter}` === periodFilter;
+      const uMatch = unitFilter === 'ALL' || r.unitId === unitFilter;
+      return qMatch && uMatch;
+    });
+
+    const totals = filtered.reduce(
+      (acc, r) => {
+        acc.revFact += r.revenueFact;
+        acc.revPlan += r.revenuePlan;
+        acc.cogsFact += r.cogsFact;
+        acc.cogsPlan += r.cogsPlan;
+        acc.opexFact += r.opexFact;
+        acc.opexPlan += r.opexPlan;
+        acc.da += r.da;
+        acc.interest += r.interest;
+        acc.endingCash = r.endingCashFact;
+        return acc;
+      },
+      { revFact: 0, revPlan: 0, cogsFact: 0, cogsPlan: 0, opexFact: 0, opexPlan: 0, da: 0, interest: 0, endingCash: 0 }
+    );
+
+    const gpFact = totals.revFact - totals.cogsFact;
+    const gpPlan = totals.revPlan - totals.cogsPlan;
+    const gmPct = totals.revFact > 0 ? (gpFact / totals.revFact) * 100 : 0;
+
+    const ebitdaFact = gpFact - totals.opexFact;
+    const ebitdaPlan = gpPlan - totals.opexPlan;
+    const ebitdaMargin = totals.revFact > 0 ? (ebitdaFact / totals.revFact) * 100 : 0;
+
+    const ebtFact = ebitdaFact - totals.da - totals.interest;
+    const taxFact = Math.max(0, Math.round(ebtFact * 0.2));
+    const netProfitFact = ebtFact - taxFact;
+
+    const ebtPlan = ebitdaPlan - totals.da - totals.interest;
+    const netProfitPlan = ebtPlan - Math.max(0, Math.round(ebtPlan * 0.2));
+
+    // Группировка по месяцам для графика
+    const byMonthMap = {};
+    filtered.forEach((r) => {
+      if (!byMonthMap[r.monthIndex]) {
+        byMonthMap[r.monthIndex] = {
+          month: r.monthLabelRu,
+          revFactM: 0,
+          revPlanM: 0,
+          ebitdaFactM: 0,
+        };
+      }
+      byMonthMap[r.monthIndex].revFactM += r.revenueFact / 1e6;
+      byMonthMap[r.monthIndex].revPlanM += r.revenuePlan / 1e6;
+      byMonthMap[r.monthIndex].ebitdaFactM += (r.revenueFact - r.cogsFact - r.opexFact) / 1e6;
+    });
+
+    const chartData = Object.values(byMonthMap).map((d) => ({
+      month: d.month,
+      'Выручка факт': Number(d.revFactM.toFixed(1)),
+      'Выручка план': Number(d.revPlanM.toFixed(1)),
+      EBITDA: Number(d.ebitdaFactM.toFixed(1)),
+    }));
+
+    return {
+      revFact: totals.revFact,
+      revVarPct: totals.revPlan > 0 ? ((totals.revFact - totals.revPlan) / totals.revPlan) * 100 : 0,
+      gpFact,
+      gmPct,
+      ebitdaFact,
+      ebitdaMargin,
+      ebitdaVarPct: ebitdaPlan > 0 ? ((ebitdaFact - ebitdaPlan) / ebitdaPlan) * 100 : 0,
+      netProfitFact,
+      netProfitVarPct: netProfitPlan > 0 ? ((netProfitFact - netProfitPlan) / netProfitPlan) * 100 : 0,
+      endingCash: totals.endingCash,
+      chartData,
+    };
+  }, [periodFilter, unitFilter]);
+
+  // --- 2. CASH FLOW MONITOR COMPUTATIONS (8 WEEKS) ---
+  const cashFlowModel = useMemo(() => {
+    const weeks = Array.from({ length: 8 }, (_, idx) => ({
+      week: idx + 1,
+      label: `Нед ${idx + 1}`,
+      inflows: 0,
+      outflows: 0,
+      startBalance: 0,
+      endBalance: 0,
+    }));
+
+    const opsWithEffectiveWeek = BASE_CASHFLOW_WEEKS.map((op) => {
+      const shift = cashShifts[op.id] || 0;
+      const effectiveWeek = clampNumber(op.baseWeek + shift, 1, 8, op.baseWeek);
+      return { ...op, shift, effectiveWeek };
+    });
+
+    opsWithEffectiveWeek.forEach((op) => {
+      const w = weeks[op.effectiveWeek - 1];
+      if (op.type === 'inflow') w.inflows += op.amount;
+      else w.outflows += op.amount;
+    });
+
+    let balance = STARTING_CASH_BALANCE;
+    let minBalance = balance;
+    let firstGapWeek = null;
+
+    weeks.forEach((w) => {
+      w.startBalance = balance;
+      balance = balance + w.inflows - w.outflows;
+      w.endBalance = balance;
+      if (balance < minBalance) minBalance = balance;
+      if (balance < 0 && firstGapWeek === null) firstGapWeek = w.week;
+    });
+
+    const chartData = weeks.map((w) => ({
+      name: w.label,
+      'Остаток, млн ₽': Number((w.endBalance / 1e6).toFixed(2)),
+      'Поступления, млн ₽': Number((w.inflows / 1e6).toFixed(2)),
+      'Платежи, млн ₽': Number((w.outflows / 1e6).toFixed(2)),
+    }));
+
+    return {
+      weeks,
+      ops: opsWithEffectiveWeek,
+      minBalance,
+      firstGapWeek,
+      finalBalance: balance,
+      chartData,
+    };
+  }, [cashShifts]);
+
+  // --- 3. SCENARIO SIMULATOR COMPUTATIONS ---
+  const scenarioModel = useMemo(() => {
+    const base = SYNTHETIC_MONTHLY_DATA.reduce(
+      (acc, r) => {
+        acc.rev += r.revenueFact;
+        acc.cogs += r.cogsFact;
+        acc.opex += r.opexFact;
+        acc.da += r.da;
+        acc.interest += r.interest;
+        return acc;
+      },
+      { rev: 0, cogs: 0, opex: 0, da: 0, interest: 0 }
+    );
+
+    const baseGP = base.rev - base.cogs;
+    const baseEBITDA = baseGP - base.opex;
+    const baseEBT = baseEBITDA - base.da - base.interest;
+    const baseNP = baseEBT - Math.max(0, Math.round(baseEBT * 0.2));
+
+    // Сценарный расчёт: доля валютных затрат в себестоимости 35%, базовый курс 90 ₽/$
+    const fxShare = 0.35;
+    const baseFx = 90;
+    const fxMultiplier = 1 + fxShare * ((scenario.fxRate - baseFx) / baseFx);
+
+    const simRev = Math.round(base.rev * (1 + scenario.revenueDeltaPct / 100));
+    const simCogs = Math.round(
+      base.cogs * (1 + scenario.revenueDeltaPct / 100) * (1 + scenario.cogsDeltaPct / 100) * fxMultiplier
+    );
+    const simOpex = Math.round(base.opex * (1 + scenario.opexDeltaPct / 100));
+    const simGP = simRev - simCogs;
+    const simEBITDA = simGP - simOpex;
+    const simEBT = simEBITDA - base.da - base.interest;
+    const simTax = Math.max(0, Math.round(simEBT * 0.2));
+    const simNP = simEBT - simTax;
+
+    const comparisonChart = [
+      {
+        metric: 'Выручка',
+        База: Number((base.rev / 1e6).toFixed(1)),
+        Сценарий: Number((simRev / 1e6).toFixed(1)),
+      },
+      {
+        metric: 'Валовая приб.',
+        База: Number((baseGP / 1e6).toFixed(1)),
+        Сценарий: Number((simGP / 1e6).toFixed(1)),
+      },
+      {
+        metric: 'EBITDA',
+        База: Number((baseEBITDA / 1e6).toFixed(1)),
+        Сценарий: Number((simEBITDA / 1e6).toFixed(1)),
+      },
+      {
+        metric: 'Чистая приб.',
+        База: Number((baseNP / 1e6).toFixed(1)),
+        Сценарий: Number((simNP / 1e6).toFixed(1)),
+      },
+    ];
+
+    return {
+      base: { rev: base.rev, gp: baseGP, gm: (baseGP / base.rev) * 100, ebitda: baseEBITDA, np: baseNP },
+      sim: {
+        rev: simRev,
+        gp: simGP,
+        gm: simRev > 0 ? (simGP / simRev) * 100 : 0,
+        ebitda: simEBITDA,
+        tax: simTax,
+        np: simNP,
+      },
+      comparisonChart,
+    };
+  }, [scenario]);
+
+  const applyScenarioPreset = (presetKey) => {
+    const map = {
+      base: { activePreset: 'base', revenueDeltaPct: 0, cogsDeltaPct: 0, opexDeltaPct: 0, fxRate: 90 },
+      optimistic: { activePreset: 'optimistic', revenueDeltaPct: 15, cogsDeltaPct: -3, opexDeltaPct: 5, fxRate: 85 },
+      stress: { activePreset: 'stress', revenueDeltaPct: -15, cogsDeltaPct: 8, opexDeltaPct: 5, fxRate: 110 },
+    };
+    setScenario(map[presetKey]);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* DEMO HEADER & BADGE */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#222824]/10 pb-5">
+        <div>
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#ED8A40]/15 border border-[#ED8A40] rounded-sm text-xs font-semibold text-[#B45916] mb-2">
+            <Info className="w-3.5 h-3.5" />
+            Синтетические демонстрационные данные • Модельная компания (~360 млн ₽/год)
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-semibold text-[#222824]">
+            NEXORA Experience
+          </h2>
+        </div>
+
+        {/* SUB-TABS */}
+        <div className="flex flex-wrap gap-1.5 bg-[#FAF9F6] p-1 border border-[#222824]/12 rounded-sm">
+          {[
+            { id: 'dashboard', label: 'Executive Dashboard', icon: BarChart3 },
+            { id: 'cashflow', label: 'Cash Flow Monitor', icon: Wallet },
+            { id: 'scenario', label: 'Scenario Simulator', icon: Sliders },
+          ].map((t) => {
+            const Icon = t.icon;
+            const active = subTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSubTab(t.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-sm transition-colors ${
+                  active
+                    ? 'bg-[#123F38] text-[#FAF9F6]'
+                    : 'text-[#7B837E] hover:text-[#222824] hover:bg-[#F3F0EA]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* TOOL 1: EXECUTIVE DASHBOARD */}
+      {subTab === 'dashboard' && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-[#FAF9F6] p-4 border border-[#222824]/12 rounded-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-[#7B837E] uppercase mr-1">Период:</span>
+              {['YEAR', 'Q1', 'Q2', 'Q3', 'Q4'].map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPeriodFilter(p)}
+                  className={`px-3 py-1 text-xs font-semibold rounded-sm border ${
+                    periodFilter === p
+                      ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                      : 'bg-[#F3F0EA] text-[#222824] border-[#222824]/12'
+                  }`}
+                >
+                  {p === 'YEAR' ? 'Год (12 мес.)' : p}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-[#7B837E] uppercase mr-1">Направление:</span>
+              {[
+                { id: 'ALL', label: 'Все' },
+                { id: 'trade', label: 'Опт' },
+                { id: 'distribution', label: 'Дистрибуция' },
+                { id: 'service', label: 'Сервис' },
+              ].map((u) => (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => setUnitFilter(u.id)}
+                  className={`px-3 py-1 text-xs font-semibold rounded-sm border ${
+                    unitFilter === u.id
+                      ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                      : 'bg-[#F3F0EA] text-[#222824] border-[#222824]/12'
+                  }`}
+                >
+                  {u.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* KPI CARDS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {[
+              {
+                title: 'Выручка',
+                val: formatRub(dashboardData.revFact),
+                sub: `План-факт: ${dashboardData.revVarPct >= 0 ? '+' : ''}${formatNum(dashboardData.revVarPct, 1)}%`,
+                positive: dashboardData.revVarPct >= 0,
+              },
+              {
+                title: 'Валовая прибыль',
+                val: formatRub(dashboardData.gpFact),
+                sub: `Валовая маржа: ${formatNum(dashboardData.gmPct, 1)}%`,
+                positive: true,
+              },
+              {
+                title: 'EBITDA',
+                val: formatRub(dashboardData.ebitdaFact),
+                sub: `Маржа ${formatNum(dashboardData.ebitdaMargin, 1)}% (${dashboardData.ebitdaVarPct >= 0 ? '+' : ''}${formatNum(dashboardData.ebitdaVarPct, 1)}%)`,
+                positive: dashboardData.ebitdaVarPct >= 0,
+              },
+              {
+                title: 'Чистая прибыль',
+                val: formatRub(dashboardData.netProfitFact),
+                sub: `Откл. к плану: ${dashboardData.netProfitVarPct >= 0 ? '+' : ''}${formatNum(dashboardData.netProfitVarPct, 1)}%`,
+                positive: dashboardData.netProfitVarPct >= 0,
+              },
+              {
+                title: 'Денежные средства',
+                val: formatRub(dashboardData.endingCash),
+                sub: 'Остаток на конец периода',
+                positive: true,
+              },
+            ].map((kpi) => (
+              <div
+                key={kpi.title}
+                className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-4 space-y-1.5"
+              >
+                <div className="text-xs font-medium text-[#7B837E]">{kpi.title}</div>
+                <div className="text-lg font-bold text-[#222824] tabular-nums">{kpi.val}</div>
+                <div
+                  className={`text-[11px] font-medium tabular-nums ${
+                    kpi.positive ? 'text-[#123F38]' : 'text-[#ED8A40]'
+                  }`}
+                >
+                  {kpi.sub}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* CHART */}
+          <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold text-[#222824]">
+                Динамика выручки (План vs Факт) и EBITDA, млн ₽
+              </h3>
+              <span className="text-xs text-[#7B837E]">Синтетические данные</span>
+            </div>
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={dashboardData.chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(34,40,36,0.08)" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#7B837E' }} />
+                  <YAxis tick={{ fontSize: 12, fill: '#7B837E' }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FAF9F6',
+                      borderColor: 'rgba(34,40,36,0.15)',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Bar dataKey="Выручка план" fill="#B8C7BF" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="Выручка факт" fill="#123F38" radius={[2, 2, 0, 0]} />
+                  <Line
+                    type="monotone"
+                    dataKey="EBITDA"
+                    stroke="#ED8A40"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: '#ED8A40' }}
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TOOL 2: CASH FLOW MONITOR */}
+      {subTab === 'cashflow' && (
+        <div className="space-y-6">
+          {/* ALERT BANNER IF CASH GAP */}
+          {cashFlowModel.firstGapWeek !== null ? (
+            <div
+              className="p-4 bg-[#ED8A40]/15 border border-[#ED8A40] rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              role="alert"
+            >
+              <div className="flex items-center gap-3">
+                <AlertTriangle className="w-5 h-5 text-[#B45916] shrink-0" />
+                <div>
+                  <div className="text-sm font-bold text-[#B45916]">
+                    Обнаружен кассовый разрыв на Неделе {cashFlowModel.firstGapWeek}
+                  </div>
+                  <div className="text-xs text-[#222824]">
+                    Минимальный прогнозируемый остаток: <strong className="tabular-nums">{formatRub(cashFlowModel.minBalance)}</strong>. Сдвиньте сроки оплат ниже, чтобы устранить дефицит.
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCashShifts({})}
+                className="px-3 py-1.5 bg-[#FAF9F6] border border-[#ED8A40] text-xs font-semibold text-[#222824] rounded-sm hover:bg-[#F3F0EA] shrink-0"
+              >
+                Сбросить сдвиги
+              </button>
+            </div>
+          ) : (
+            <div className="p-4 bg-[#123F38]/10 border border-[#123F38]/30 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-sm text-[#123F38] font-medium">
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+                Кассовых разрывов на горизонте 8 недель не прогнозируется. Попробуйте сдвинуть крупное поступление на +1/+2 недели, чтобы смоделировать стресс.
+              </div>
+              {Object.keys(cashShifts).length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCashShifts({})}
+                  className="px-3 py-1.5 bg-[#FAF9F6] border border-[#123F38]/30 text-xs font-semibold text-[#123F38] rounded-sm shrink-0"
+                >
+                  Сбросить сдвиги
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* KPI STRIP */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-4">
+              <div className="text-xs text-[#7B837E]">Начальный остаток (Нед 1)</div>
+              <div className="text-lg font-bold text-[#222824] tabular-nums mt-1">
+                {formatRub(STARTING_CASH_BALANCE)}
+              </div>
+            </div>
+            <div
+              className={`border rounded-sm p-4 ${
+                cashFlowModel.minBalance < 0
+                  ? 'bg-[#ED8A40]/12 border-[#ED8A40]'
+                  : 'bg-[#FAF9F6] border-[#222824]/12'
+              }`}
+            >
+              <div className="text-xs text-[#7B837E]">Минимальный остаток (8 нед.)</div>
+              <div
+                className={`text-lg font-bold tabular-nums mt-1 ${
+                  cashFlowModel.minBalance < 0 ? 'text-[#B45916]' : 'text-[#123F38]'
+                }`}
+              >
+                {formatRub(cashFlowModel.minBalance)}
+              </div>
+            </div>
+            <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-4">
+              <div className="text-xs text-[#7B837E]">Прогноз остатка (конец Нед 8)</div>
+              <div className="text-lg font-bold text-[#222824] tabular-nums mt-1">
+                {formatRub(cashFlowModel.finalBalance)}
+              </div>
+            </div>
+          </div>
+
+          {/* CHART */}
+          <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
+            <h3 className="text-sm font-semibold text-[#222824] mb-4">
+              Прогноз остатка денежных средств по неделям, млн ₽
+            </h3>
+            <div className="h-[260px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={cashFlowModel.chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(34,40,36,0.08)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#7B837E' }} />
+                  <YAxis tick={{ fontSize: 12, fill: '#7B837E' }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FAF9F6',
+                      borderColor: 'rgba(34,40,36,0.15)',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <ReferenceLine y={0} stroke="#ED8A40" strokeWidth={2} strokeDasharray="4 4" />
+                  <Area
+                    type="monotone"
+                    dataKey="Остаток, млн ₽"
+                    stroke="#123F38"
+                    fill="#123F38"
+                    fillOpacity={0.14}
+                    strokeWidth={2.5}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* OPERATIONS SHIFT TABLE */}
+          <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
+            <h3 className="text-sm font-semibold text-[#222824] mb-3">
+              Управление графиком поступлений и платежей (сдвиг по неделям)
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#222824]/15 text-[#7B837E] uppercase">
+                    <th className="py-2 pr-3">Операция</th>
+                    <th className="py-2 px-3">Тип</th>
+                    <th className="py-2 px-3 text-right">Сумма</th>
+                    <th className="py-2 px-3 text-center">Неделя</th>
+                    <th className="py-2 pl-3 text-right">Сдвиг срока</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#222824]/10">
+                  {cashFlowModel.ops.map((op) => (
+                    <tr key={op.id} className="hover:bg-[#F3F0EA]/50">
+                      <td className="py-2.5 pr-3 font-medium text-[#222824]">{op.titleRu}</td>
+                      <td className="py-2.5 px-3">
+                        <span
+                          className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold ${
+                            op.type === 'inflow'
+                              ? 'bg-[#123F38]/12 text-[#123F38]'
+                              : 'bg-[#ED8A40]/15 text-[#B45916]'
+                          }`}
+                        >
+                          {op.type === 'inflow' ? 'Поступление' : 'Платёж'}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-semibold tabular-nums">
+                        {op.type === 'inflow' ? '+' : '−'}
+                        {formatRub(op.amount)}
+                      </td>
+                      <td className="py-2.5 px-3 text-center tabular-nums font-semibold">
+                        Нед {op.effectiveWeek}
+                        {op.shift !== 0 && (
+                          <span className="text-[#ED8A40] ml-1">
+                            ({op.shift > 0 ? `+${op.shift}` : op.shift})
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 pl-3">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            disabled={op.effectiveWeek <= 1}
+                            onClick={() =>
+                              setCashShifts((prev) => ({
+                                ...prev,
+                                [op.id]: (prev[op.id] || 0) - 1,
+                              }))
+                            }
+                            className="px-2 py-1 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm disabled:opacity-40 hover:bg-[#E5E0D6]"
+                          >
+                            −1 нед
+                          </button>
+                          <button
+                            type="button"
+                            disabled={op.effectiveWeek >= 8}
+                            onClick={() =>
+                              setCashShifts((prev) => ({
+                                ...prev,
+                                [op.id]: (prev[op.id] || 0) + 1,
+                              }))
+                            }
+                            className="px-2 py-1 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm disabled:opacity-40 hover:bg-[#E5E0D6]"
+                          >
+                            +1 нед
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TOOL 3: SCENARIO SIMULATOR */}
+      {subTab === 'scenario' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* CONTROLS */}
+          <div className="lg:col-span-5 bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5 space-y-5">
+            <div>
+              <h3 className="text-sm font-semibold text-[#222824] mb-3">Сценарные пресеты</h3>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'base', label: 'Базовый' },
+                  { id: 'optimistic', label: 'Оптимистичный' },
+                  { id: 'stress', label: 'Стрессовый' },
+                ].map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => applyScenarioPreset(p.id)}
+                    className={`py-2 px-2 text-xs font-semibold rounded-sm border transition-colors ${
+                      scenario.activePreset === p.id
+                        ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                        : 'bg-[#F3F0EA] text-[#222824] border-[#222824]/15 hover:border-[#123F38]'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              {scenario.activePreset === 'custom' && (
+                <div className="text-[11px] text-[#ED8A40] font-medium mt-2">
+                  Режим: Пользовательский сценарий
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-4 pt-2 border-t border-[#222824]/10">
+              {[
+                {
+                  key: 'revenueDeltaPct',
+                  label: 'Изменение выручки',
+                  min: -30,
+                  max: 40,
+                  unit: '%',
+                  showSign: true,
+                },
+                {
+                  key: 'cogsDeltaPct',
+                  label: 'Изменение удельной себестоимости',
+                  min: -15,
+                  max: 25,
+                  unit: '%',
+                  showSign: true,
+                },
+                {
+                  key: 'opexDeltaPct',
+                  label: 'Изменение OPEX (операционных расходов)',
+                  min: -20,
+                  max: 30,
+                  unit: '%',
+                  showSign: true,
+                },
+                {
+                  key: 'fxRate',
+                  label: 'Курс валюты (доля валютных затрат 35%)',
+                  min: 70,
+                  max: 130,
+                  unit: ' ₽/$',
+                  showSign: false,
+                },
+              ].map((slider) => (
+                <div key={slider.key} className="space-y-1.5">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#222824] font-medium">{slider.label}</span>
+                    <span className="font-bold text-[#123F38] tabular-nums">
+                      {slider.showSign && scenario[slider.key] > 0 ? '+' : ''}
+                      {scenario[slider.key]}
+                      {slider.unit}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={slider.min}
+                    max={slider.max}
+                    step={1}
+                    value={scenario[slider.key]}
+                    onChange={(e) =>
+                      setScenario((prev) => ({
+                        ...prev,
+                        activePreset: 'custom',
+                        [slider.key]: Number(e.target.value),
+                      }))
+                    }
+                    className="w-full accent-[#123F38] cursor-pointer"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="p-3 bg-[#F3F0EA] rounded-sm text-[11px] text-[#7B837E] leading-relaxed">
+              <strong>Допущения модели:</strong> базовая ставка налога на прибыль — 20% (при убытке до налогообложения налог = 0 ₽); базовый курс — 90 ₽/$; доля импортной составляющей в себестоимости — 35%.
+            </div>
+          </div>
+
+          {/* OUTPUT TABLE & CHART */}
+          <div className="lg:col-span-7 space-y-5">
+            <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
+              <h3 className="text-sm font-semibold text-[#222824] mb-4">
+                Сравнение финансовых результатов: База vs Сценарий (год)
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#222824]/15 text-[#7B837E] uppercase">
+                      <th className="py-2 pr-3">Показатель</th>
+                      <th className="py-2 px-3 text-right">База</th>
+                      <th className="py-2 px-3 text-right">Сценарий</th>
+                      <th className="py-2 pl-3 text-right">Отклонение</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#222824]/10 tabular-nums">
+                    {[
+                      { name: 'Выручка', b: scenarioModel.base.rev, s: scenarioModel.sim.rev },
+                      { name: 'Валовая прибыль', b: scenarioModel.base.gp, s: scenarioModel.sim.gp },
+                      { name: 'EBITDA (Опер. прибыль)', b: scenarioModel.base.ebitda, s: scenarioModel.sim.ebitda },
+                      { name: 'Чистая прибыль', b: scenarioModel.base.np, s: scenarioModel.sim.np, bold: true },
+                    ].map((row) => {
+                      const diff = row.s - row.b;
+                      return (
+                        <tr key={row.name} className={row.bold ? 'bg-[#F3F0EA]/60 font-semibold' : ''}>
+                          <td className="py-2.5 pr-3 text-[#222824]">{row.name}</td>
+                          <td className="py-2.5 px-3 text-right text-[#7B837E]">{formatRub(row.b)}</td>
+                          <td className="py-2.5 px-3 text-right text-[#222824] font-semibold">{formatRub(row.s)}</td>
+                          <td
+                            className={`py-2.5 pl-3 text-right font-semibold ${
+                              diff >= 0 ? 'text-[#123F38]' : 'text-[#B45916]'
+                            }`}
+                          >
+                            {formatRub(diff, true)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    <tr>
+                      <td className="py-2.5 pr-3 text-[#7B837E]">Валовая маржа, %</td>
+                      <td className="py-2.5 px-3 text-right text-[#7B837E]">
+                        {formatNum(scenarioModel.base.gm, 1)}%
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-semibold text-[#222824]">
+                        {formatNum(scenarioModel.sim.gm, 1)}%
+                      </td>
+                      <td className="py-2.5 pl-3 text-right text-[#7B837E]">
+                        {scenarioModel.sim.gm - scenarioModel.base.gm >= 0 ? '+' : ''}
+                        {formatNum(scenarioModel.sim.gm - scenarioModel.base.gm, 1)} п.п.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
+              <h3 className="text-sm font-semibold text-[#222824] mb-4">
+                Визуальное сравнение, млн ₽
+              </h3>
+              <div className="h-[240px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={scenarioModel.comparisonChart} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(34,40,36,0.08)" />
+                    <XAxis dataKey="metric" tick={{ fontSize: 12, fill: '#7B837E' }} />
+                    <YAxis tick={{ fontSize: 12, fill: '#7B837E' }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#FAF9F6',
+                        borderColor: 'rgba(34,40,36,0.15)',
+                        fontSize: '12px',
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: '12px' }} />
+                    <ReferenceLine y={0} stroke="#222824" strokeOpacity={0.3} />
+                    <Bar dataKey="База" fill="#B8C7BF" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="Сценарий" fill="#123F38" radius={[2, 2, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// 8. РАЗДЕЛ 4: КАЛЬКУЛЯТОР ЭКОНОМИЧЕСКОГО ЭФФЕКТА (BUSINESS IMPACT)
+// ============================================================================
+
+function ImpactCalculatorView({ impact, setImpact, builderSummary, onNavigate }) {
+  const employees = clampNumber(impact.employees, 1, 50, 3);
+  const hoursPerMonth = clampNumber(impact.hoursPerMonth, 1, 160, 40);
+  const hourlyRate = clampNumber(impact.hourlyRate, 100, 15000, 1200);
+  const automationPercent = clampNumber(impact.automationPercent, 10, 90, 60);
+  const implCost = clampNumber(impact.implCost, 0, 50000000, 153000);
+  const monthlySupport = clampNumber(impact.monthlySupport, 0, 2000000, 0);
+
+  const savedHoursMonth = employees * hoursPerMonth * (automationPercent / 100);
+  const grossMonthlyValue = savedHoursMonth * hourlyRate;
+  const grossAnnualValue = grossMonthlyValue * 12;
+  const netMonthlyEffect = grossMonthlyValue - monthlySupport;
+  const netYear1Effect = grossAnnualValue - implCost - monthlySupport * 12;
+
+  const isPaybackAchievable = netMonthlyEffect > 0 && implCost > 0;
+  const paybackMonths = isPaybackAchievable ? implCost / netMonthlyEffect : null;
+
+  const handleNumberInput = (field, rawVal, min, max) => {
+    if (rawVal === '') {
+      setImpact((prev) => ({ ...prev, [field]: '' }));
+      return;
+    }
+    const parsed = Number(rawVal);
+    if (Number.isNaN(parsed)) return;
+    setImpact((prev) => ({ ...prev, [field]: Math.max(min, Math.min(max, parsed)) }));
+  };
+
+  const handleBlurClamp = (field, min, max, fallback) => {
+    setImpact((prev) => ({
+      ...prev,
+      [field]: clampNumber(prev[field], min, max, fallback),
+    }));
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="border-b border-[#222824]/10 pb-5">
+        <div className="text-xs font-bold uppercase tracking-widest text-[#ED8A40] mb-1">
+          Business Impact Calculator
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-semibold text-[#222824]">
+          Калькулятор экономического эффекта
+        </h2>
+        <p className="text-sm text-[#7B837E] mt-1">
+          Оцените высвобождение рабочего времени финансовой команды и условный срок окупаемости внедрения.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* INPUTS */}
+        <div className="lg:col-span-6 bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-6 space-y-5">
+          <h3 className="text-base font-semibold text-[#222824]">Исходные параметры команды</h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
+                Сотрудников занято отчётностью
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={50}
+                value={impact.employees}
+                onChange={(e) => handleNumberInput('employees', e.target.value, 1, 50)}
+                onBlur={() => handleBlurClamp('employees', 1, 50, 3)}
+                className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums text-[#222824]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
+                Ручных часов / мес. на 1 чел.
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={160}
+                value={impact.hoursPerMonth}
+                onChange={(e) => handleNumberInput('hoursPerMonth', e.target.value, 1, 160)}
+                onBlur={() => handleBlurClamp('hoursPerMonth', 1, 160, 40)}
+                className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums text-[#222824]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
+                Стоимость часа специалиста, ₽
+              </label>
+              <input
+                type="number"
+                min={100}
+                max={15000}
+                step={100}
+                value={impact.hourlyRate}
+                onChange={(e) => handleNumberInput('hourlyRate', e.target.value, 100, 15000)}
+                onBlur={() => handleBlurClamp('hourlyRate', 100, 15000, 1200)}
+                className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums text-[#222824]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
+                Сокращение трудозатрат: <strong className="text-[#123F38]">{automationPercent}%</strong>
+              </label>
+              <input
+                type="range"
+                min={10}
+                max={90}
+                step={5}
+                value={automationPercent}
+                onChange={(e) =>
+                  setImpact((prev) => ({ ...prev, automationPercent: Number(e.target.value) }))
+                }
+                className="w-full accent-[#123F38] mt-2 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#222824]/10 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm font-semibold text-[#222824]">Бюджет проекта</h4>
+              <button
+                type="button"
+                onClick={() =>
+                  setImpact((prev) => ({
+                    ...prev,
+                    implCost: builderSummary.oneTimeTotal,
+                    monthlySupport: builderSummary.monthlyTotal,
+                  }))
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#123F38]/10 hover:bg-[#123F38]/20 text-[#123F38] text-xs font-semibold rounded-sm transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Подставить из конструктора ({formatRub(builderSummary.oneTimeTotal)})
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
+                  Стоимость внедрения, ₽
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={50000000}
+                  step={5000}
+                  value={impact.implCost}
+                  onChange={(e) => handleNumberInput('implCost', e.target.value, 0, 50000000)}
+                  onBlur={() => handleBlurClamp('implCost', 0, 50000000, 153000)}
+                  className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums text-[#222824]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
+                  Ежемесячное сопровождение, ₽
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={2000000}
+                  step={5000}
+                  value={impact.monthlySupport}
+                  onChange={(e) => handleNumberInput('monthlySupport', e.target.value, 0, 2000000)}
+                  onBlur={() => handleBlurClamp('monthlySupport', 0, 2000000, 0)}
+                  className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums text-[#222824]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* RESULTS */}
+        <div className="lg:col-span-6 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
+              <div className="text-xs text-[#7B837E]">Высвобождаемое время</div>
+              <div className="text-2xl font-bold text-[#222824] tabular-nums mt-1">
+                {formatNum(savedHoursMonth, savedHoursMonth % 1 === 0 ? 0 : 1)} ч / мес.
+              </div>
+              <div className="text-[11px] text-[#7B837E] mt-1">
+                {formatNum(savedHoursMonth * 12, 0)} ч в год
+              </div>
+            </div>
+
+            <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
+              <div className="text-xs text-[#7B837E]">Оценка эффекта в месяц</div>
+              <div className="text-2xl font-bold text-[#123F38] tabular-nums mt-1">
+                {formatRub(grossMonthlyValue)}
+              </div>
+              <div className="text-[11px] text-[#7B837E] mt-1">
+                Чистый эффект: <span className="font-semibold">{formatRub(netMonthlyEffect)}</span> / мес.
+              </div>
+            </div>
+
+            <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
+              <div className="text-xs text-[#7B837E]">Оценка эффекта в год (валовый)</div>
+              <div className="text-2xl font-bold text-[#123F38] tabular-nums mt-1">
+                {formatRub(grossAnnualValue)}
+              </div>
+              <div className="text-[11px] text-[#7B837E] mt-1">
+                Чистый эффект за 1-й год: <span className="font-semibold">{formatRub(netYear1Effect)}</span>
+              </div>
+            </div>
+
+            <div className="bg-[#123F38] text-[#FAF9F6] rounded-sm p-5">
+              <div className="text-xs text-[#FAF9F6]/75">Условный срок окупаемости</div>
+              {netMonthlyEffect <= 0 ? (
+                <div className="text-xs font-medium text-[#ED8A40] mt-2 leading-relaxed">
+                  При текущих параметрах регулярные расходы превышают или равны оценочному эффекту.
+                </div>
+              ) : implCost === 0 ? (
+                <div className="text-xs font-medium text-[#FAF9F6]/85 mt-2 leading-relaxed">
+                  Укажите стоимость внедрения или выберите модули в конструкторе.
+                </div>
+              ) : (
+                <>
+                  <div className="text-2xl font-bold text-[#ED8A40] tabular-nums mt-1">
+                    ~{formatNum(paybackMonths, 1)} мес.
+                  </div>
+                  <div className="text-[11px] text-[#FAF9F6]/70 mt-1">
+                    Внедрение {formatRub(implCost)} / чистый эффект
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-4 text-xs text-[#7B837E] leading-relaxed flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-[#ED8A40] shrink-0 mt-0.5" />
+            <p>
+              <strong>Важное допущение:</strong> расчёт носит ориентировочный характер. Высвобождение рабочего времени сотрудников отражает косвенный экономический эффект и не гарантирует прямой денежной экономии ФОТ без перераспределения задач команды на более ценные функции.
+            </p>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => onNavigate('proposal')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-sm font-semibold rounded-sm transition-colors"
+            >
+              Перейти к формированию КП
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 9. РАЗДЕЛ 5: ВАШЕ КП (YOUR NEXORA SOLUTION) + ПЕЧАТЬ PDF
+// ============================================================================
+
+function ProposalView({
+  summary,
+  effectiveStatuses,
+  proposalMeta,
+  setProposalMeta,
+  impact,
+  onNavigate,
+}) {
+  const todayStr = new Date().toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+
+  const savedHours =
+    clampNumber(impact.employees, 1, 50, 3) *
+    clampNumber(impact.hoursPerMonth, 1, 160, 40) *
+    (clampNumber(impact.automationPercent, 10, 90, 60) / 100);
+  const grossMonthly = savedHours * clampNumber(impact.hourlyRate, 100, 15000, 1200);
+  const netMonthly = grossMonthly - summary.monthlyTotal;
+  const payback =
+    netMonthly > 0 && summary.oneTimeTotal > 0 ? summary.oneTimeTotal / netMonthly : null;
+
+  const hasAiSelected = summary.selectedModules.some((m) => m.isDemoOnly);
+
+  return (
+    <div className="space-y-6">
+      {/* CONTROL BAR (HIDDEN ON PRINT) */}
+      <div className="no-print bg-[#FAF9F6] border border-[#222824]/15 rounded-sm p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-widest text-[#ED8A40]">
+              Your NEXORA Solution
+            </div>
+            <h2 className="text-xl font-semibold text-[#222824]">
+              Персонализированное коммерческое предложение
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => onNavigate('build')}
+              className="px-4 py-2 bg-[#F3F0EA] hover:bg-[#E5E0D6] border border-[#222824]/15 text-xs font-semibold text-[#222824] rounded-sm"
+            >
+              Вернуться в конструктор
+            </button>
+            <button
+              type="button"
+              disabled={summary.selectedCount === 0}
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#123F38] hover:bg-[#0D2E29] disabled:bg-[#B8C7BF] text-[#FAF9F6] text-xs font-semibold rounded-sm transition-colors"
+            >
+              <Printer className="w-4 h-4" />
+              Сохранить в PDF / Печать
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-[#222824]/10">
+          <div>
+            <label className="block text-xs font-medium text-[#7B837E] mb-1">
+              Название компании клиента
+            </label>
+            <input
+              type="text"
+              placeholder="Например: ООО «Вектор Дистрибуция»"
+              value={proposalMeta.companyName}
+              onChange={(e) =>
+                setProposalMeta((prev) => ({ ...prev, companyName: e.target.value }))
+              }
+              className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm text-[#222824]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#7B837E] mb-1">
+              Задачи и комментарии к проекту
+            </label>
+            <input
+              type="text"
+              placeholder="Например: Автоматизация ОПиУ и контроль ДДС по 3 юрлицам"
+              value={proposalMeta.notes}
+              onChange={(e) => setProposalMeta((prev) => ({ ...prev, notes: e.target.value }))}
+              className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm text-[#222824]"
+            />
+          </div>
+        </div>
+
+        <label className="inline-flex items-center gap-2 text-xs text-[#222824] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={proposalMeta.includeRoi}
+            onChange={(e) =>
+              setProposalMeta((prev) => ({ ...prev, includeRoi: e.target.checked }))
+            }
+            className="accent-[#123F38]"
+          />
+          Включить в КП ориентировочный расчёт экономического эффекта
+        </label>
+      </div>
+
+      {/* PRINTABLE PROPOSAL DOCUMENT */}
+      {summary.selectedCount === 0 ? (
+        <div className="bg-[#FAF9F6] border border-dashed border-[#222824]/25 rounded-sm p-12 text-center space-y-3">
+          <FileText className="w-8 h-8 text-[#7B837E] mx-auto" />
+          <h3 className="text-base font-semibold text-[#222824]">
+            Конфигурация пока пуста
+          </h3>
+          <p className="text-sm text-[#7B837E] max-w-md mx-auto">
+            Выберите хотя бы один модуль или готовый пакет в конструкторе, чтобы сформировать персональное коммерческое предложение.
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('build')}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#123F38] text-[#FAF9F6] text-xs font-semibold rounded-sm"
+          >
+            Перейти в конструктор
+          </button>
+        </div>
+      ) : (
+        <article
+          id="proposal-print-area"
+          className="bg-[#FAF9F6] border border-[#222824]/15 rounded-sm p-6 sm:p-10 space-y-8 shadow-sm"
+        >
+          {/* DOCUMENT HEADER */}
+          <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-[#123F38] pb-6">
+            <div>
+              <div className="text-2xl font-bold tracking-[0.14em] text-[#123F38]">NEXORA</div>
+              <div className="text-xs uppercase tracking-[0.16em] text-[#7B837E] mt-0.5">
+                Finance Intelligence Studio • От данных к решениям
+              </div>
+            </div>
+            <div className="sm:text-right text-xs text-[#7B837E] space-y-1">
+              <div className="font-semibold text-[#222824] uppercase tracking-wider">
+                Коммерческое предложение
+              </div>
+              <div className="tabular-nums">Дата формирования: {todayStr}</div>
+              {proposalMeta.companyName && (
+                <div className="text-sm font-semibold text-[#123F38] pt-1">
+                  Для: {proposalMeta.companyName}
+                </div>
+              )}
+            </div>
+          </header>
+
+          {/* PROJECT NOTES */}
+          {proposalMeta.notes && (
+            <section className="p-4 bg-[#F3F0EA] border-l-2 border-[#ED8A40] rounded-r-sm">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#7B837E] mb-1">
+                Ключевые задачи проекта
+              </div>
+              <p className="text-sm text-[#222824]">{proposalMeta.notes}</p>
+            </section>
+          )}
+
+          {/* ARCHITECTURE SUMMARY */}
+          <section className="space-y-3 print-avoid-break">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#222824]">
+              1. Архитектура предлагаемого решения
+            </h3>
+            <ArchitectureDiagram effectiveStatuses={effectiveStatuses} compact />
+          </section>
+
+          {/* SELECTED MODULES TABLE */}
+          <section className="space-y-3 print-avoid-break">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#222824]">
+              2. Состав внедряемых модулей NEXORA
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#222824]/20 text-[#7B837E] uppercase">
+                    <th className="py-2 pr-3">Этап</th>
+                    <th className="py-2 px-3">Модуль и результаты</th>
+                    <th className="py-2 px-3 text-center">Срок</th>
+                    <th className="py-2 pl-3 text-right">Базовая цена</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#222824]/10">
+                  {summary.selectedModules.map((m) => (
+                    <tr key={m.id}>
+                      <td className="py-3 pr-3 align-top whitespace-nowrap">
+                        <span className="font-bold text-[#ED8A40] tabular-nums">{m.stageNumber}</span>{' '}
+                        <span className="text-[#7B837E] font-medium">{m.stageName}</span>
+                      </td>
+                      <td className="py-3 px-3 align-top">
+                        <div className="font-semibold text-[#222824] text-sm">
+                          {m.name}
+                          {m.isDemoOnly && (
+                            <span className="ml-2 text-[10px] px-1.5 py-0.5 bg-[#ED8A40]/15 text-[#B45916] rounded-sm uppercase">
+                              Демо-прототип
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[#7B837E] mt-0.5">{m.baseScopeRu}</div>
+                        <ul className="mt-1.5 space-y-0.5 text-[11px] text-[#222824]/80">
+                          {m.deliverablesRu.map((d) => (
+                            <li key={d}>• {d}</li>
+                          ))}
+                        </ul>
+                      </td>
+                      <td className="py-3 px-3 align-top text-center text-[#7B837E] tabular-nums whitespace-nowrap">
+                        {m.minWeeks}–{m.maxWeeks} нед.
+                      </td>
+                      <td className="py-3 pl-3 align-top text-right font-semibold text-[#222824] tabular-nums whitespace-nowrap">
+                        {formatRub(m.price)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* EXISTING INFRASTRUCTURE */}
+          {summary.existingModules.length > 0 && (
+            <section className="p-4 bg-[#B8C7BF]/30 border border-[#8FA499] rounded-sm print-avoid-break">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#222824] mb-1.5">
+                Существующая инфраструктура клиента (учтено в архитектуре, 0 ₽)
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {summary.existingModules.map((m) => (
+                  <span
+                    key={m.id}
+                    className="text-xs px-2.5 py-1 bg-[#FAF9F6] border border-[#8FA499] rounded-sm text-[#222824] font-medium"
+                  >
+                    {m.stageNumber} {m.name}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ADDONS */}
+          {summary.chosenAddons.length > 0 && (
+            <section className="space-y-2 print-avoid-break">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-[#222824]">
+                3. Дополнительные опции (без пакетной скидки)
+              </h3>
+              <table className="w-full text-left border-collapse text-xs">
+                <tbody className="divide-y divide-[#222824]/10">
+                  {summary.chosenAddons.map((a) => (
+                    <tr key={a.id}>
+                      <td className="py-2 pr-3 text-[#222824] font-medium">{a.nameRu}</td>
+                      <td className="py-2 px-3 text-center text-[#7B837E] tabular-nums">
+                        {a.qty} ед.
+                      </td>
+                      <td className="py-2 pl-3 text-right font-semibold text-[#222824] tabular-nums">
+                        {a.isFromPrice ? 'от ' : ''}
+                        {formatRub(a.unitPrice * a.qty)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {/* FINANCIAL SUMMARY BOX */}
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-[#F3F0EA] p-6 rounded-sm border border-[#222824]/12 print-avoid-break">
+            <div className="space-y-2 text-xs">
+              <div className="text-sm font-bold text-[#222824] uppercase tracking-wider mb-2">
+                Расчёт стоимости
+              </div>
+              <div className="flex justify-between text-[#7B837E]">
+                <span>Базовая стоимость модулей ({summary.selectedCount} шт.)</span>
+                <span className="tabular-nums">{formatRub(summary.modulesRaw)}</span>
+              </div>
+              <div className="flex justify-between text-[#123F38] font-semibold">
+                <span>Пакетная скидка ({Math.round(summary.discountRate * 100)}%)</span>
+                <span className="tabular-nums">
+                  {summary.discountAmount > 0 ? `−${formatRub(summary.discountAmount)}` : '0 ₽'}
+                </span>
+              </div>
+              {summary.addonsTotal > 0 && (
+                <div className="flex justify-between text-[#7B837E]">
+                  <span>Дополнительные опции</span>
+                  <span className="tabular-nums">
+                    {summary.hasFromPrice ? 'от ' : ''}
+                    {formatRub(summary.addonsTotal)}
+                  </span>
+                </div>
+              )}
+              <div className="pt-3 mt-2 border-t border-[#222824]/15 flex items-baseline justify-between">
+                <span className="text-sm font-bold text-[#222824]">Итого внедрение</span>
+                <span className="text-2xl font-bold text-[#123F38] tabular-nums">
+                  {summary.hasFromPrice ? 'от ' : ''}
+                  {formatRub(summary.oneTimeTotal)}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-3 md:border-l md:border-[#222824]/12 md:pl-6">
+              <div>
+                <div className="text-xs font-bold text-[#7B837E] uppercase tracking-wider">
+                  Ориентировочный срок реализации
+                </div>
+                <div className="text-xl font-bold text-[#222824] tabular-nums mt-1">
+                  {summary.minWeeks}–{summary.maxWeeks} недель
+                </div>
+                <div className="text-[11px] text-[#7B837E]">
+                  Рассчитано с учётом параллельного выполнения этапов
+                </div>
+              </div>
+
+              {summary.monthlyTotal > 0 && (
+                <div className="pt-3 border-t border-[#222824]/10">
+                  <div className="text-xs font-bold text-[#7B837E] uppercase tracking-wider">
+                    Ежемесячное сопровождение
+                  </div>
+                  <div className="text-base font-bold text-[#123F38] tabular-nums mt-0.5">
+                    от {formatRub(summary.monthlyTotal)} / мес.
+                  </div>
+                  <div className="text-[11px] text-[#7B837E]">
+                    {summary.chosenSupport.map((s) => s.nameRu).join(' + ')}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* OPTIONAL ROI SUMMARY */}
+          {proposalMeta.includeRoi && (
+            <section className="p-4 border border-[#123F38]/25 bg-[#123F38]/5 rounded-sm print-avoid-break">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#123F38] mb-2">
+                Оценочный экономический эффект (ориентировочно)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div>
+                  <span className="text-[#7B837E]">Экономия времени: </span>
+                  <strong className="text-[#222824] tabular-nums">
+                    {formatNum(savedHours, 0)} ч/мес.
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[#7B837E]">Годовая оценка: </span>
+                  <strong className="text-[#123F38] tabular-nums">
+                    {formatRub(grossMonthly * 12)}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[#7B837E]">Условная окупаемость: </span>
+                  <strong className="text-[#222824] tabular-nums">
+                    {payback !== null ? `~${formatNum(payback, 1)} мес.` : 'не достигается при текущих параметрах'}
+                  </strong>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* MANDATORY ASSUMPTIONS */}
+          <footer className="pt-4 border-t border-[#222824]/15 text-[11px] text-[#7B837E] space-y-1.5 leading-relaxed print-avoid-break">
+            <div className="font-bold text-[#222824] uppercase tracking-wider">
+              Допущения и коммерческие условия
+            </div>
+            <p>
+              1. Данный расчёт является предварительной оценкой. Финальная стоимость и календарный план фиксируются после технического аудита источников данных.
+            </p>
+            <p>
+              2. Налоговый режим и условия НДС уточняются при формировании финального договора и коммерческого предложения.
+            </p>
+            <p>
+              3. Стоимость лицензий стороннего ПО (BI-платформы, облачные СУБД, серверная инфраструктура, сторонние коннекторы) не включена в смету и оплачивается отдельно.
+            </p>
+            {hasAiSelected && (
+              <p>
+                4. Модуль AI Finance Assistant в версии v1.0 представлен в статусе демонстрационного прототипа; условия подключения промышленного LLM-контура согласуются отдельно с учётом политики ИБ.
+              </p>
+            )}
+          </footer>
+        </article>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// 10. ГЛАВНЫЙ КОМПОНЕНТ APP (СОСТОЯНИЕ, LOCALSTORAGE, НАВИГАЦИЯ)
+// ============================================================================
+
+const DEFAULT_MODULE_STATUSES = {
+  mod_data_connect: 'selected',
+  mod_smart_rep: 'selected',
+  mod_fin_dash: 'selected',
+};
+
+const DEFAULT_DIAGNOSTIC = {
+  turnover: '200-500',
+  legalEntities: null,
+  dataMaturity: null,
+  reportingState: null,
+  painPoints: [],
+};
+
+const DEFAULT_IMPACT = {
+  employees: 3,
+  hoursPerMonth: 40,
+  hourlyRate: 1200,
+  automationPercent: 60,
+  implCost: 153000,
+  monthlySupport: 0,
+};
+
+const DEFAULT_SCENARIO = {
+  activePreset: 'base',
+  revenueDeltaPct: 0,
+  cogsDeltaPct: 0,
+  opexDeltaPct: 0,
+  fxRate: 90,
+};
+
+const DEFAULT_PROPOSAL_META = {
+  companyName: '',
+  notes: '',
+  includeRoi: true,
+};
+
+function loadInitialState() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.schemaVersion === SCHEMA_VERSION) {
+      return parsed;
+    }
+  } catch {
+    // Безопасный fallback при ошибке чтения/блокировке localStorage
+  }
+  return null;
+}
+
+export default function App() {
+  const saved = useMemo(() => loadInitialState(), []);
+
+  const [activeTab, setActiveTab] = useState('discover');
+  const [moduleStatuses, setModuleStatuses] = useState(
+    saved?.moduleStatuses || DEFAULT_MODULE_STATUSES
+  );
+  const [diagnosticReasons, setDiagnosticReasons] = useState(saved?.diagnosticReasons || {});
+  const [addonQuantities, setAddonQuantities] = useState(saved?.addonQuantities || {});
+  const [selectedSupportIds, setSelectedSupportIds] = useState(saved?.selectedSupportIds || []);
+  const [diagnostic, setDiagnostic] = useState(saved?.diagnostic || DEFAULT_DIAGNOSTIC);
+  const [impact, setImpact] = useState(saved?.impact || DEFAULT_IMPACT);
+  const [proposalMeta, setProposalMeta] = useState(saved?.proposalMeta || DEFAULT_PROPOSAL_META);
+  const [cashShifts, setCashShifts] = useState(saved?.cashShifts || {});
+  const [scenario, setScenario] = useState(saved?.scenario || DEFAULT_SCENARIO);
+
+  // Модалка подтверждения (вместо запрещённого confirm())
+  const [confirmState, setConfirmState] = useState({
+    isOpen: false,
+    title: '',
+    description: '',
+    confirmLabel: 'Подтвердить',
+    onConfirm: null,
+  });
+
+  // Автосохранение в localStorage с дебаунсом
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const payload = {
+          schemaVersion: SCHEMA_VERSION,
+          updatedAt: new Date().toISOString(),
+          moduleStatuses,
+          diagnosticReasons,
+          addonQuantities,
+          selectedSupportIds,
+          diagnostic,
+          impact,
+          proposalMeta,
+          cashShifts,
+          scenario,
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Игнорируем QuotaExceeded / SecurityError
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [
+    moduleStatuses,
+    diagnosticReasons,
+    addonQuantities,
+    selectedSupportIds,
+    diagnostic,
+    impact,
+    proposalMeta,
+    cashShifts,
+    scenario,
+  ]);
+
+  // Вычисление зависимостей, статусов и сметы
+  const { effectiveStatuses, reasons, riskWarnings } = useMemo(
+    () => evaluateDependenciesAndRecommendations(moduleStatuses, diagnosticReasons),
+    [moduleStatuses, diagnosticReasons]
+  );
+
+  const summary = useMemo(
+    () => calculateProjectSummary(moduleStatuses, addonQuantities, selectedSupportIds),
+    [moduleStatuses, addonQuantities, selectedSupportIds]
+  );
+
+  // Определение совпадающего пресета
+  const activePresetId = useMemo(() => {
+    const selectedIds = summary.selectedModules.map((m) => m.id).sort().join(',');
+    const match = PRESET_CONFIGS.find(
+      (p) => [...p.moduleIds].sort().join(',') === selectedIds
+    );
+    return match ? match.id : null;
+  }, [summary.selectedModules]);
+
+  // Контекстная очистка опций при снятии родительского модуля
+  const handleSetModuleStatus = useCallback((modId, newStatus) => {
+    setModuleStatuses((prev) => {
+      const next = { ...prev };
+      if (newStatus === 'inactive') {
+        delete next[modId];
+      } else {
+        next[modId] = newStatus;
+      }
+
+      // Очищаем опции, чей контекст перестал быть активным
+      const nextSelectedIds = CORE_MODULES.filter((m) => next[m.id] === 'selected').map((m) => m.id);
+      setAddonQuantities((prevAddons) => {
+        const cleaned = { ...prevAddons };
+        ADDON_OPTIONS.forEach((opt) => {
+          if (!isAddonVisible(opt, nextSelectedIds)) {
+            delete cleaned[opt.id];
+          }
+        });
+        return cleaned;
+      });
+
+      return next;
+    });
+  }, []);
+
+  const executeApplyPreset = useCallback((preset) => {
+    const nextStatuses = {};
+    // Сохраняем «Уже имеется», если модуль не входит в пресет
+    Object.entries(moduleStatuses).forEach(([id, st]) => {
+      if (st === 'existing' && !preset.moduleIds.includes(id)) {
+        nextStatuses[id] = 'existing';
+      }
+    });
+    preset.moduleIds.forEach((id) => {
+      nextStatuses[id] = 'selected';
+    });
+    setModuleStatuses(nextStatuses);
+    setAddonQuantities({});
+    setActiveTab('build');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [moduleStatuses]);
+
+  const handleApplyPreset = useCallback(
+    (preset) => {
+      if (summary.selectedCount > 0 && activePresetId !== preset.id) {
+        setConfirmState({
+          isOpen: true,
+          title: `Применить «${preset.nameRu}»?`,
+          description:
+            'Текущий выбор основных модулей и дополнительных опций будет заменён составом выбранного пакета. Статус «Уже имеется» для остальных модулей сохранится.',
+          confirmLabel: 'Применить пакет',
+          onConfirm: () => {
+            executeApplyPreset(preset);
+            setConfirmState((p) => ({ ...p, isOpen: false }));
+          },
+        });
+      } else {
+        executeApplyPreset(preset);
+      }
+    },
+    [summary.selectedCount, activePresetId, executeApplyPreset]
+  );
+
+  const handleApplyDiagnostic = useCallback((diagResult) => {
+    setModuleStatuses((prev) => {
+      const next = { ...prev };
+      // Предлагаем existing только если модуль ещё не выбран вручную
+      diagResult.suggestedExisting.forEach((id) => {
+        if (next[id] !== 'selected') {
+          next[id] = 'existing';
+        }
+      });
+      // Рекомендации ставим только на неактивные модули
+      Object.keys(diagResult.recommended).forEach((id) => {
+        if (next[id] !== 'selected' && next[id] !== 'existing') {
+          next[id] = 'recommended';
+        }
+      });
+      return next;
+    });
+    setDiagnosticReasons(diagResult.recommended);
+    setActiveTab('build');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleRequestReset = useCallback(() => {
+    setConfirmState({
+      isOpen: true,
+      title: 'Сбросить всю конфигурацию?',
+      description:
+        'Будут очищены выбранные модули, статусы, опции, сопровождение, результаты диагностики и заметки КП.',
+      confirmLabel: 'Сбросить всё',
+      onConfirm: () => {
+        setModuleStatuses({});
+        setDiagnosticReasons({});
+        setAddonQuantities({});
+        setSelectedSupportIds([]);
+        setDiagnostic(DEFAULT_DIAGNOSTIC);
+        setImpact(DEFAULT_IMPACT);
+        setProposalMeta(DEFAULT_PROPOSAL_META);
+        setCashShifts({});
+        setScenario(DEFAULT_SCENARIO);
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+        setConfirmState((p) => ({ ...p, isOpen: false }));
+      },
+    });
+  }, []);
+
+  const navigateTo = (tabId) => {
+    setActiveTab(tabId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navItems = [
+    { id: 'discover', label: 'Обзор', en: 'Discover', icon: Compass },
+    { id: 'build', label: 'Конструктор', en: 'Build', icon: Wrench },
+    { id: 'experience', label: 'Демо-среда', en: 'Experience', icon: PlayCircle },
+    { id: 'impact', label: 'Эффект', en: 'ROI', icon: Calculator },
+    { id: 'proposal', label: 'Ваше КП', en: 'Solution', icon: FileText },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F3F0EA] text-[#222824] font-sans selection:bg-[#123F38] selection:text-[#FAF9F6]">
+      {/* FONT IMPORT & PRINT / ARCHITECTURE STYLES */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+        body {
+          font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          background-color: #F3F0EA;
+          color: #222824;
+        }
+        .tabular-nums {
+          font-variant-numeric: tabular-nums;
+        }
+        .arch-grid-bg {
+          background-image: linear-gradient(to right, rgba(34, 40, 36, 0.045) 1px, transparent 1px);
+          background-size: 25% 100%;
+        }
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 12mm;
+          }
+          body {
+            background-color: #FAF9F6 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+          #proposal-print-area {
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          .print-avoid-break {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+        }
+      `}</style>
+
+      {/* TOP NAVIGATION (HIDDEN ON PRINT) */}
+      <header className="sticky top-0 z-40 bg-[#F3F0EA]/90 backdrop-blur-md border-b border-[#222824]/10 no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          {/* LOGO */}
+          <button
+            type="button"
+            onClick={() => navigateTo('discover')}
+            className="text-left shrink-0"
+          >
+            <div className="text-lg font-bold tracking-[0.16em] text-[#123F38] leading-none">
+              NEXORA
+            </div>
+            <div className="text-[10px] uppercase tracking-[0.12em] text-[#7B837E] mt-0.5">
+              Finance Intelligence Studio
+            </div>
+          </button>
+
+          {/* DESKTOP NAV */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Основная навигация">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateTo(item.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-sm transition-colors ${
+                    active
+                      ? 'bg-[#123F38] text-[#FAF9F6]'
+                      : 'text-[#7B837E] hover:text-[#222824] hover:bg-[#FAF9F6]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* COMPACT COST SUMMARY IN HEADER */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden sm:block text-right">
+              <div className="text-[10px] uppercase tracking-wider text-[#7B837E]">
+                Конфигурация ({summary.selectedCount} мод.)
+              </div>
+              <div className="text-sm font-bold text-[#123F38] tabular-nums">
+                {summary.hasFromPrice ? 'от ' : ''}
+                {formatRub(summary.oneTimeTotal)}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigateTo('proposal')}
+              className="px-3.5 py-2 bg-[#ED8A40] hover:bg-[#D97930] text-[#FAF9F6] text-xs font-semibold rounded-sm transition-colors"
+            >
+              Открыть КП
+            </button>
+          </div>
+        </div>
+
+        {/* MOBILE NAV BAR */}
+        <div className="lg:hidden border-t border-[#222824]/10 overflow-x-auto">
+          <div className="flex items-center px-3 py-1.5 gap-1 min-w-max">
+            {navItems.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateTo(item.id)}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-sm ${
+                    active
+                      ? 'bg-[#123F38] text-[#FAF9F6]'
+                      : 'text-[#7B837E]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </header>
+
+      {/* MAIN CONTENT AREA WITH SUBTLE ARCHITECTURAL GRID */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 arch-grid-bg">
+        {activeTab === 'discover' && (
+          <DiscoverView
+            diagnostic={diagnostic}
+            setDiagnostic={setDiagnostic}
+            onApplyDiagnostic={handleApplyDiagnostic}
+            onApplyPreset={handleApplyPreset}
+            onNavigate={navigateTo}
+            activePresetId={activePresetId}
+          />
+        )}
+
+        {activeTab === 'build' && (
+          <BuilderView
+            moduleStatuses={moduleStatuses}
+            effectiveStatuses={effectiveStatuses}
+            reasons={reasons}
+            riskWarnings={riskWarnings}
+            summary={summary}
+            addonQuantities={addonQuantities}
+            selectedSupportIds={selectedSupportIds}
+            onSetModuleStatus={handleSetModuleStatus}
+            onSetAddonQty={(optId, qty) =>
+              setAddonQuantities((prev) => ({ ...prev, [optId]: qty }))
+            }
+            onToggleSupport={(supId) =>
+              setSelectedSupportIds((prev) =>
+                prev.includes(supId) ? prev.filter((id) => id !== supId) : [...prev, supId]
+              )
+            }
+            onApplyPreset={handleApplyPreset}
+            onRequestReset={handleRequestReset}
+            onNavigate={navigateTo}
+            activePresetId={activePresetId}
+          />
+        )}
+
+        {activeTab === 'experience' && (
+          <ExperienceView
+            cashShifts={cashShifts}
+            setCashShifts={setCashShifts}
+            scenario={scenario}
+            setScenario={setScenario}
+          />
+        )}
+
+        {activeTab === 'impact' && (
+          <ImpactCalculatorView
+            impact={impact}
+            setImpact={setImpact}
+            builderSummary={summary}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {activeTab === 'proposal' && (
+          <ProposalView
+            summary={summary}
+            effectiveStatuses={effectiveStatuses}
+            proposalMeta={proposalMeta}
+            setProposalMeta={setProposalMeta}
+            impact={impact}
+            onNavigate={navigateTo}
+          />
+        )}
+      </main>
+
+      {/* FLOATING BOTTOM BAR FOR MOBILE / QUICK ACCESS (HIDDEN ON PRINT & PROPOSAL) */}
+      {activeTab !== 'proposal' && (
+        <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-t border-[#222824]/15 px-4 py-3 flex items-center justify-between gap-3 no-print">
+          <div>
+            <div className="text-[10px] uppercase text-[#7B837E]">
+              Выбрано: {summary.selectedCount} мод.
+            </div>
+            <div className="text-base font-bold text-[#123F38] tabular-nums">
+              {summary.hasFromPrice ? 'от ' : ''}
+              {formatRub(summary.oneTimeTotal)}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigateTo('proposal')}
+            className="px-4 py-2 bg-[#123F38] text-[#FAF9F6] text-xs font-semibold rounded-sm"
+          >
+            Ваше КП →
+          </button>
+        </div>
+      )}
+
+      {/* FOOTER (HIDDEN ON PRINT) */}
+      <footer className="border-t border-[#222824]/10 mt-16 pb-20 sm:pb-8 pt-6 no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7B837E]">
+          <div>
+            <span className="font-bold text-[#123F38] tracking-wider">NEXORA</span> — Finance Intelligence Studio • Интерактивное КП v1.0
+          </div>
+          <div>Локальный расчёт без бэкенда • Автосохранение в браузере</div>
+        </div>
+      </footer>
+
+      {/* CUSTOM CONFIRMATION MODAL */}
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        title={confirmState.title}
+        description={confirmState.description}
+        confirmLabel={confirmState.confirmLabel}
+        onConfirm={confirmState.onConfirm}
+        onCancel={() => setConfirmState((p) => ({ ...p, isOpen: false }))}
+      />
+    </div>
+  );
+}
