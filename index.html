@@ -33,6 +33,59 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    /* Стили панели действуют только пока открыта сама панель руководителя. */
+    #root:has(.dashboard-view) > div { background: #F5F8FC; color: #102349; }
+    #root:has(.dashboard-view) header { background: rgba(245,248,252,.97); border-color: #DCE8F2; }
+    #root:has(.dashboard-view) .home-brand { color: #102349; }
+    #root:has(.dashboard-view) .home-brand-caption, #root:has(.dashboard-view) .home-nav-button { color: #526985; }
+    #root:has(.dashboard-view) .home-nav-button span:first-child { color: #07566A; }
+    #root:has(.dashboard-view) .home-nav-button[aria-current=page] { background: #DCE8F2; color: #16469A; }
+    #root:has(.dashboard-view) .home-header-action { background: #16469A; color: #FFFFFF; }
+    .dashboard-view { color: #102349; }
+    .dashboard-view .dashboard-header { border-color: #DCE8F2; }
+    .dashboard-view .dashboard-header > div:first-child > div { color: #07566A; background: #DDF4F3; border-color: #0799A5; }
+    .dashboard-view .dashboard-header h2 { color: #102349; }
+    .dashboard-view .dashboard-header button { color: #526985; }
+    .dashboard-view .dashboard-header button[aria-pressed=true] { background: #16469A; color: #FFFFFF; }
+    .dashboard-view .dashboard-header [role=group], .dashboard-view .dashboard-header .dashboard-tabs { background: #FFFFFF; border-color: #DCE8F2; }
+    .dashboard-view button:focus-visible, .dashboard-view summary:focus-visible, .dashboard-view [role=button]:focus-visible { outline: 3px solid #0799A5; outline-offset: 3px; }
+    .dashboard-view svg [role=button]:focus-visible { outline: none; }
+    .dashboard-view svg [role=button]:focus-visible > rect:first-child { fill: #0799A5; fill-opacity: .15; stroke: #07566A; stroke-width: 2px; }
+    .dashboard-view .dashboard-card { border-radius: 12px; }
+    .dashboard-view .dashboard-build-action { background: #16469A; color: #FFFFFF; }
+    .dashboard-view .dashboard-build-action:hover { background: #102349; }
+    .dashboard-view .dashboard-chart-graphic > div { min-width: 0; }
+    .dashboard-details { margin-top: 12px; color: #526985; font-size: 12px; line-height: 1.55; }
+    .dashboard-details summary { cursor: pointer; color: #07566A; font-weight: 600; }
+    .dashboard-details ul { margin: 8px 0 0; padding-left: 20px; }
+    .dashboard-details li + li { margin-top: 5px; }
+    .dashboard-mobile-series { display: none; }
+    @media (max-width: 639px) {
+      .dashboard-view .dashboard-chart-graphic svg text { display: none; }
+      .dashboard-mobile-series { display: grid; gap: 8px; margin-top: 12px; }
+      .dashboard-mobile-row { display: block; width: 100%; text-align: left; border: 1px solid #DCE8F2; border-radius: 8px; padding: 9px 10px; color: #102349; background: #FFFFFF; }
+      .dashboard-mobile-row[aria-pressed=true] { border-color: #0799A5; background: #DDF4F3; }
+      .dashboard-mobile-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
+      .dashboard-mobile-track, .dashboard-waterfall-track { position: relative; display: block; margin: 7px 0; width: 100%; height: 17px; }
+      .dashboard-mobile-plan, .dashboard-mobile-fact { position: absolute; display: block; height: 6px; min-width: 1px; }
+      .dashboard-mobile-plan { background: #FFFFFF; border: 1px dashed #526985; top: 0; }
+      .dashboard-mobile-fact { background: #16469A; top: 9px; }
+      .dashboard-mobile-track::before { content: ''; position: absolute; left: var(--dashboard-zero, 0%); top: 0; bottom: 0; width: 1px; background: #526985; z-index: 1; }
+      .dashboard-mobile-values { display: block; font-size: 11px; color: #526985; }
+      .dashboard-mobile-exact { display: block; margin-top: 6px; font-size: 11px; line-height: 1.5; color: #07566A; }
+      .dashboard-waterfall-track { background: #F5F8FC; }
+      .dashboard-waterfall-zero { position: absolute; top: 0; bottom: 0; width: 1px; background: #526985; }
+      .dashboard-waterfall-bar { position: absolute; top: 3px; height: 11px; min-width: 1px; background: #16469A; }
+      .dashboard-waterfall-bar.is-deduction { background: #438FCE; }
+      .dashboard-waterfall-bar.is-final { background: #07566A; }
+      .dashboard-view table { display: block; min-width: 0; }
+      .dashboard-view table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .dashboard-view table tbody, .dashboard-view table tr { display: block; }
+      .dashboard-view table tr { border: 1px solid #DCE8F2; border-radius: 8px; margin-bottom: 10px; padding: 6px 10px; }
+      .dashboard-view table td { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; text-align: right; white-space: normal; }
+      .dashboard-view table td::before { content: attr(data-label); color: #526985; text-align: left; font-weight: 500; }
+      .dashboard-view table td:first-child { display: block; padding: 4px 0 7px; text-align: left; }
+    }
     /* Визуальное оформление только для главной страницы. */
     div.home-active { background: #F5F8FC; color: #102349; }
     .home-active header { background: rgba(245,248,252,.96); border-color: #DCE8F2; }
@@ -329,17 +382,18 @@
      */
     function ExecutiveRevenueMarginChart({ data, unit = 'mln' }) {
       const [hoverIdx, setHoverIdx] = useState(null);
+      const [focusIdx, setFocusIdx] = useState(null);
       if (!data || data.length === 0) return null;
 
       const isThs = unit === 'ths';
       const divisor = isThs ? 1e3 : 1e6;
 
       const W = 860;
-      const H = 290;
+      const H = 330;
       const padL = isThs ? 64 : 44;
       const padR = 46;
       const padT = 18;
-      const padB = 34;
+      const padB = 60;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
@@ -347,19 +401,20 @@
         1,
         ...data.flatMap((d) => [d.revFact / divisor, d.revPlan / divisor])
       );
+      const minRev = Math.min(0, ...data.flatMap((d) => [d.revFact / divisor, d.revPlan / divisor]));
       const stepBase = isThs ? (maxRev > 15000 ? 5000 : 2000) : 5;
       const yRevMax = Math.ceil((maxRev * 1.12) / stepBase) * stepBase || (isThs ? 2000 : 10);
-      const revTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(yRevMax * t));
+      const yRevMin = minRev < 0 ? Math.floor((minRev * 1.12) / stepBase) * stepBase : 0;
+      const revRange = yRevMax - yRevMin;
 
       const marginVals = data.map((d) => d.gmFactPct);
       const rawMinM = Math.min(...marginVals);
       const rawMaxM = Math.max(...marginVals);
-      const minMargin = Math.max(0, Math.floor((rawMinM - 3) / 2) * 2);
-      const maxMargin = Math.min(100, Math.ceil((rawMaxM + 3) / 2) * 2);
+      const minMargin = Math.floor((rawMinM - 3) / 2) * 2;
+      const maxMargin = Math.ceil((rawMaxM + 3) / 2) * 2;
       const marginRange = Math.max(6, maxMargin - minMargin);
-      const marginTicks = [0, 0.5, 1].map((t) => Number((minMargin + marginRange * t).toFixed(0)));
 
-      const yRev = (v) => padT + plotH - (v / yRevMax) * plotH;
+      const yRev = (v) => padT + plotH - ((v - yRevMin) / revRange) * plotH;
       const yMargin = (v) => padT + plotH - ((v - minMargin) / marginRange) * plotH;
 
       const groupW = plotW / data.length;
@@ -369,7 +424,8 @@
         .map((d, i) => `${padL + i * groupW + groupW / 2},${yMargin(d.gmFactPct)}`)
         .join(' ');
 
-      const active = hoverIdx !== null ? data[hoverIdx] : null;
+      const activeIdx = hoverIdx !== null ? hoverIdx : focusIdx;
+      const active = activeIdx !== null ? data[activeIdx] : null;
       const activeVarPct =
         active && active.revPlan > 0 ? ((active.revFact - active.revPlan) / active.revPlan) * 100 : 0;
       const activeGmDiff = active ? active.gmFactPct - active.gmPlanPct : 0;
@@ -380,59 +436,43 @@
 
       return (
         <div className="relative w-full">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-[11px] text-[#475569]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-[11px] text-[#526985]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#CBD5E1]" /> План
+                <span className="w-2.5 h-2.5 border border-dashed border-[#526985] bg-white" /> Выручка: план (контур), {isThs ? 'тыс. ₽' : 'млн ₽'}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#2B4C7E]" /> Факт
+                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#16469A]" /> Выручка: факт, {isThs ? 'тыс. ₽' : 'млн ₽'}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3.5 h-0.5 bg-[#0F766E]" /> Валовая маржа
+                <span className="w-3.5 h-0.5 bg-[#07566A]" /> Валовая маржа: факт, %
               </span>
+              <span>Под месяцами: выручка факт / валовая маржа факт</span>
             </div>
           </div>
 
-          <div className="overflow-x-auto -mx-1 px-1">
+          <div className="dashboard-chart-graphic overflow-x-auto -mx-1 px-1">
             <div className="min-w-[460px]">
-              <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto overflow-visible" role="img" aria-label="Динамика выручки и валовой маржи">
-                {/* Сетка и левая ось (выручка) */}
-                {revTicks.map((tk) => {
-                  const y = yRev(tk);
-                  return (
-                    <g key={`rev-${tk}`}>
-                      <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#CBD5E1" strokeOpacity="0.6" strokeDasharray="2 3" />
-                      <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize="11" fill="#64748B">
-                        {formatNum(tk, 0)}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Правая ось (маржа %) */}
-                {marginTicks.map((mt) => {
-                  const y = yMargin(mt);
-                  return (
-                    <text key={`gm-${mt}`} x={W - padR + 8} y={y + 3.5} textAnchor="start" fontSize="11" fill="#0F766E" fontWeight="500">
-                      {mt}%
-                    </text>
-                  );
-                })}
-
+              <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto overflow-visible" role="group" aria-label="Динамика выручки и валовой маржи по месяцам">
                 {/* Базовая ось */}
-                <line x1={padL} y1={yRev(0)} x2={W - padR} y2={yRev(0)} stroke="#94A3B8" strokeWidth="1" />
+                <line x1={padL} y1={yRev(0)} x2={W - padR} y2={yRev(0)} stroke="#526985" strokeWidth="1" />
 
                 {/* Столбцы */}
                 {data.map((d, i) => {
                   const cx = padL + i * groupW + groupW / 2;
-                  const isHov = hoverIdx === i;
+                  const isHov = activeIdx === i;
                   const yP = yRev(d.revPlan / divisor);
                   const yF = yRev(d.revFact / divisor);
                   const baseY = yRev(0);
                   return (
                     <g
                       key={d.month}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${d.month}: выручка план ${formatRub(d.revPlan)}, факт ${formatRub(d.revFact)}, валовая маржа факт ${formatNum(d.gmFactPct, 4)}% (округлено)`}
+                      onFocus={() => setFocusIdx(i)}
+                      onBlur={() => setFocusIdx(null)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelect(i); } }}
                       onMouseEnter={() => setHoverIdx(i)}
                       onMouseLeave={() => setHoverIdx(null)}
                       onClick={() => handleSelect(i)}
@@ -443,52 +483,57 @@
                         y={padT}
                         width={groupW}
                         height={plotH}
-                        fill={isHov ? '#334155' : 'transparent'}
+                        fill={isHov ? '#102349' : 'transparent'}
                         fillOpacity={isHov ? 0.05 : 0}
                       />
                       <rect
                         x={cx - barW - 1.5}
-                        y={yP}
+                        y={Math.min(yP, baseY)}
                         width={barW}
-                        height={Math.max(0, baseY - yP)}
-                        fill="#CBD5E1"
+                        height={Math.abs(baseY - yP)}
+                        fill="#FFFFFF"
+                        stroke="#526985"
+                        strokeWidth="1.5"
+                        strokeDasharray="3 2"
                         rx="1.5"
                       />
                       <rect
                         x={cx + 1.5}
-                        y={yF}
+                        y={Math.min(yF, baseY)}
                         width={barW}
-                        height={Math.max(0, baseY - yF)}
-                        fill={isHov ? '#1E3A5F' : '#2B4C7E'}
+                        height={Math.abs(baseY - yF)}
+                        fill={isHov ? '#07566A' : '#16469A'}
                         rx="1.5"
                       />
                       <text
                         x={cx}
-                        y={H - 10}
+                        y={H - 35}
                         textAnchor="middle"
                         fontSize="11"
-                        fill={isHov ? '#0F172A' : '#64748B'}
+                        fill={isHov ? '#102349' : '#526985'}
                         fontWeight={isHov ? '600' : '400'}
                       >
                         {d.month}
                       </text>
+                      <text x={cx} y={H - 22} textAnchor="middle" fontSize="10" fill="#16469A" fontWeight="600">{formatDemoValue(d.revFact, unit)}</text>
+                      <text x={cx} y={H - 9} textAnchor="middle" fontSize="10" fill="#07566A">{formatNum(d.gmFactPct, 1)}%</text>
                     </g>
                   );
                 })}
 
                 {/* Линия валовой маржи */}
-                <polyline fill="none" stroke="#0F766E" strokeWidth="2.4" strokeLinejoin="round" points={marginLinePts} />
+                <polyline fill="none" stroke="#07566A" strokeWidth="2.4" strokeLinejoin="round" points={marginLinePts} />
                 {data.map((d, i) => {
                   const cx = padL + i * groupW + groupW / 2;
                   const cy = yMargin(d.gmFactPct);
-                  const isHov = hoverIdx === i;
+                  const isHov = activeIdx === i;
                   return (
                     <circle
                       key={`gm-dot-${d.month}`}
                       cx={cx}
                       cy={cy}
                       r={isHov ? 5 : 3.2}
-                      fill="#0F766E"
+                      fill="#07566A"
                       stroke="#FFFFFF"
                       strokeWidth="1.6"
                       className="pointer-events-none"
@@ -499,42 +544,61 @@
             </div>
           </div>
 
+          <div className="dashboard-mobile-series" aria-label="Выручка и валовая маржа по месяцам">
+            {data.map((d, i) => (
+              <button type="button" key={d.month} onClick={() => handleSelect(i)} aria-pressed={hoverIdx === i} className="dashboard-mobile-row">
+                <span className="dashboard-mobile-heading"><strong>{d.month}</strong><span>Валовая маржа: {formatNum(d.gmFactPct, 1)}%</span></span>
+                <span className="dashboard-mobile-track" style={{'--dashboard-zero': `${(-yRevMin / revRange) * 100}%`}}>
+                  <span className="dashboard-mobile-plan" style={{left: `${(Math.min(0, d.revPlan / divisor) - yRevMin) / revRange * 100}%`, width: `${Math.abs(d.revPlan / divisor) / revRange * 100}%`}} />
+                  <span className="dashboard-mobile-fact" style={{left: `${(Math.min(0, d.revFact / divisor) - yRevMin) / revRange * 100}%`, width: `${Math.abs(d.revFact / divisor) / revRange * 100}%`}} />
+                </span>
+                <span className="dashboard-mobile-values">Выручка — план {formatDemoMoney(d.revPlan, unit)} · факт {formatDemoMoney(d.revFact, unit)}</span>
+                {hoverIdx === i && <span className="dashboard-mobile-exact">Точно: план {formatRub(d.revPlan)}, факт {formatRub(d.revFact)}; маржа {formatNum(d.gmFactPct, 4)}% (округлено до 0,0001 п.п.).</span>}
+              </button>
+            ))}
+          </div>
+
           {active && (
-            <div className="mt-2.5 sm:mt-0 sm:absolute sm:top-8 sm:right-12 bg-white/95 backdrop-blur-sm border border-[#CBD5E1] rounded-sm px-3.5 py-2.5 text-xs shadow-md pointer-events-none tabular-nums z-10 min-w-[220px]">
-              <div className="font-semibold text-[#0F172A] pb-1 mb-1.5 border-b border-[#E2E8F0]">
+            <div role="status" className="mt-2.5 bg-white border border-[#DCE8F2] rounded-lg px-3.5 py-2.5 text-xs tabular-nums">
+              <div className="font-semibold text-[#102349] pb-1 mb-1.5 border-b border-[#DCE8F2]">
                 {active.month}
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between gap-4">
-                  <span className="text-[#64748B]">Выручка план:</span>
-                  <span className="font-medium text-[#334155]">{formatDemoMoney(active.revPlan, unit)}</span>
+                  <span className="text-[#526985]">Выручка план:</span>
+                  <span className="font-medium text-[#102349]">{formatDemoMoney(active.revPlan, unit)} ({formatRub(active.revPlan)})</span>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <span className="text-[#64748B]">Выручка факт:</span>
-                  <span className="font-semibold text-[#1E3A5F]">{formatDemoMoney(active.revFact, unit)}</span>
+                  <span className="text-[#526985]">Выручка факт:</span>
+                  <span className="font-semibold text-[#07566A]">{formatDemoMoney(active.revFact, unit)} ({formatRub(active.revFact)})</span>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <span className="text-[#64748B]">Откл. выручки:</span>
-                  <span className={`font-semibold ${activeVarPct >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'}`}>
+                  <span className="text-[#526985]">Откл. выручки:</span>
+                  <span className={`font-semibold ${activeVarPct >= 0 ? 'text-[#07566A]' : 'text-[#16469A]'}`}>
                     {activeVarPct >= 0 ? '+' : ''}{formatNum(activeVarPct, 1)}%
                   </span>
                 </div>
-                <div className="flex justify-between gap-4 pt-1 border-t border-[#F1F5F9]">
-                  <span className="text-[#64748B]">Валовая прибыль:</span>
-                  <span className="font-medium text-[#334155]">{formatDemoMoney(active.gpFact, unit)}</span>
+                <div className="flex justify-between gap-4 pt-1 border-t border-[#F5F8FC]">
+                  <span className="text-[#526985]">Валовая прибыль:</span>
+                  <span className="font-medium text-[#102349]">{formatDemoMoney(active.gpFact, unit)} ({formatRub(active.gpFact)})</span>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <span className="text-[#64748B]">Валовая маржа:</span>
-                  <span className="font-semibold text-[#0F766E]">
+                  <span className="text-[#526985]">Валовая маржа:</span>
+                  <span className="font-semibold text-[#07566A]">
                     {formatNum(active.gmFactPct, 1)}%{' '}
-                    <span className={activeGmDiff >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'}>
+                    <span className={activeGmDiff >= 0 ? 'text-[#07566A]' : 'text-[#16469A]'}>
                       ({activeGmDiff >= 0 ? '+' : ''}{formatNum(activeGmDiff, 1)} п.п.)
                     </span>
                   </span>
                 </div>
+                <div className="text-[#526985]">Валовая маржа: {formatNum(active.gmFactPct, 4)}% (округлено до 0,0001 п.п.)</div>
               </div>
             </div>
           )}
+          <details className="dashboard-details">
+            <summary>Точные значения по месяцам</summary>
+            <ul>{data.map((d) => <li key={d.month}><strong>{d.month}</strong>: выручка — план {formatRub(d.revPlan)}, факт {formatRub(d.revFact)}; валовая маржа — факт {formatNum(d.gmFactPct, 4)}%, план {formatNum(d.gmPlanPct, 4)}% (округлено до 0,0001 п.п.).</li>)}</ul>
+          </details>
         </div>
       );
     }
@@ -544,6 +608,7 @@
      */
     function ExecutiveWaterfallChart({ steps, totalRevenue, unit = 'mln' }) {
       const [hoverIdx, setHoverIdx] = useState(null);
+      const [focusIdx, setFocusIdx] = useState(null);
       if (!steps || steps.length === 0) return null;
 
       const isThs = unit === 'ths';
@@ -568,11 +633,11 @@
 
       const yScale = (v) => padT + plotH - ((v - yMin) / range) * plotH;
       const zeroY = yScale(0);
-      const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(yMin + range * t));
 
       const colW = plotW / steps.length;
       const barW = Math.min(54, Math.max(24, colW * 0.62));
-      const activeStep = hoverIdx !== null ? steps[hoverIdx] : null;
+      const activeIdx = hoverIdx !== null ? hoverIdx : focusIdx;
+      const activeStep = activeIdx !== null ? steps[activeIdx] : null;
 
       const handleSelect = (i) => {
         setHoverIdx((prev) => (prev === i ? null : i));
@@ -580,48 +645,28 @@
 
       return (
         <div className="relative w-full">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3 text-[11px] text-[#475569]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3 text-[11px] text-[#526985]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-[1px] bg-[#2B4C7E]" /> Промежуточный итог
+              <span className="w-2.5 h-2.5 rounded-[1px] bg-[#16469A]" /> Промежуточный итог
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-[1px] bg-[#C2414B]" /> Расходы / вычеты
+              <span className="w-2.5 h-2.5 rounded-[1px] bg-[#438FCE]" /> Расходы / вычеты
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-[1px] bg-[#1E3A5F]" /> Чистая прибыль
+              <span className="w-2.5 h-2.5 rounded-[1px] bg-[#07566A]" /> Чистая прибыль
             </span>
           </div>
 
-          <div className="overflow-x-auto -mx-1 px-1">
+          <div className="dashboard-chart-graphic overflow-x-auto -mx-1 px-1">
             <div className="min-w-[640px]">
               <svg
                 viewBox={`0 0 ${W} ${H}`}
                 className="w-full h-auto overflow-visible"
-                role="img"
+                role="group"
                 aria-label="Каскадная диаграмма формирования финансового результата"
               >
-                {/* Горизонтальная сетка и ось Y */}
-                {ticks.map((tk, idx) => {
-                  const y = yScale(tk);
-                  const isZero = tk === 0;
-                  const label = tk < 0 ? `−${formatNum(Math.abs(tk), 0)}` : formatNum(tk, 0);
-                  return (
-                    <g key={idx}>
-                      <line
-                        x1={padL}
-                        y1={y}
-                        x2={W - padR}
-                        y2={y}
-                        stroke={isZero ? '#64748B' : '#CBD5E1'}
-                        strokeOpacity={isZero ? '0.85' : '0.6'}
-                        strokeDasharray={isZero ? undefined : '2 3'}
-                      />
-                      <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize="11" fill="#64748B">
-                        {label}
-                      </text>
-                    </g>
-                  );
-                })}
+                {/* Нулевая линия остаётся на расчётной позиции при положительных и отрицательных значениях. */}
+                <line x1={padL} y1={zeroY} x2={W - padR} y2={zeroY} stroke="#526985" strokeWidth="1" />
 
                 {/* Соединительные линии между шагами */}
                 {steps.map((s, i) => {
@@ -636,7 +681,7 @@
                       y1={yConn}
                       x2={x2}
                       y2={yConn}
-                      stroke="#94A3B8"
+                      stroke="#526985"
                       strokeWidth="1"
                       strokeDasharray="2 2"
                     />
@@ -646,15 +691,15 @@
                 {/* Столбцы */}
                 {steps.map((s, i) => {
                   const cx = padL + i * colW + colW / 2;
-                  const isHov = hoverIdx === i;
+                  const isHov = activeIdx === i;
                   const y1 = yScale(s.start / divisor);
                   const y2 = yScale(s.end / divisor);
                   const barTop = Math.min(y1, y2);
                   const barH = Math.max(3, Math.abs(y2 - y1));
 
-                  let fill = '#2B4C7E';
-                  if (s.kind === 'deduction') fill = '#C2414B';
-                  else if (s.kind === 'final') fill = s.end < 0 ? '#B91C1C' : '#1E3A5F';
+                  let fill = '#16469A';
+                  if (s.kind === 'deduction') fill = '#438FCE';
+                  else if (s.kind === 'final') fill = '#07566A';
 
                   const displayVal =
                     s.kind === 'deduction'
@@ -664,6 +709,12 @@
                   return (
                     <g
                       key={s.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${s.label}: ${formatRub(s.kind === 'deduction' ? -s.value : s.value)}`}
+                      onFocus={() => setFocusIdx(i)}
+                      onBlur={() => setFocusIdx(null)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelect(i); } }}
                       onMouseEnter={() => setHoverIdx(i)}
                       onMouseLeave={() => setHoverIdx(null)}
                       onClick={() => handleSelect(i)}
@@ -674,7 +725,7 @@
                         y={padT}
                         width={colW}
                         height={plotH}
-                        fill={isHov ? '#334155' : 'transparent'}
+                        fill={isHov ? '#102349' : 'transparent'}
                         fillOpacity={isHov ? 0.05 : 0}
                       />
                       <rect
@@ -692,7 +743,7 @@
                         textAnchor="middle"
                         fontSize="10.5"
                         fontWeight="600"
-                        fill={s.kind === 'deduction' ? '#991B1B' : '#0F172A'}
+                        fill={s.kind === 'deduction' ? '#07566A' : '#102349'}
                       >
                         {displayVal}
                       </text>
@@ -703,7 +754,7 @@
                           y={padT + plotH + 16 + li * 13}
                           textAnchor="middle"
                           fontSize="10.5"
-                          fill={isHov ? '#0F172A' : '#64748B'}
+                          fill={isHov ? '#102349' : '#526985'}
                           fontWeight={s.kind !== 'deduction' || isHov ? '600' : '400'}
                         >
                           {line}
@@ -716,24 +767,37 @@
             </div>
           </div>
 
+          <div className="dashboard-mobile-series" aria-label="Формирование финансового результата">
+            {steps.map((s, i) => {
+              const left = ((Math.min(s.start, s.end) / divisor - yMin) / range) * 100;
+              const width = (Math.abs(s.end - s.start) / divisor / range) * 100;
+              const zero = ((0 - yMin) / range) * 100;
+              return <button type="button" key={s.id} onClick={() => handleSelect(i)} aria-pressed={hoverIdx === i} className="dashboard-mobile-row">
+                <span className="dashboard-mobile-heading"><strong>{s.label}</strong><span>{formatDemoMoney(s.kind === 'deduction' ? -s.value : s.value, unit)}</span></span>
+                <span className="dashboard-waterfall-track"><span className="dashboard-waterfall-zero" style={{left: `${zero}%`}} /><span className={`dashboard-waterfall-bar ${s.kind === 'deduction' ? 'is-deduction' : s.kind === 'final' ? 'is-final' : ''}`} style={{left: `${left}%`, width: `${width}%`}} /></span>
+                {hoverIdx === i && <span className="dashboard-mobile-exact">Точно: {formatRub(s.kind === 'deduction' ? -s.value : s.value)}</span>}
+              </button>;
+            })}
+          </div>
+
           {activeStep && (
-            <div className="mt-2.5 sm:mt-0 sm:absolute sm:top-6 sm:right-2 bg-white/95 backdrop-blur-sm border border-[#CBD5E1] rounded-sm px-3.5 py-2.5 text-xs shadow-md pointer-events-none tabular-nums z-10 min-w-[220px]">
-              <div className="font-semibold text-[#0F172A] pb-1 mb-1.5 border-b border-[#E2E8F0]">
+            <div role="status" className="mt-2.5 bg-white border border-[#DCE8F2] rounded-lg px-3.5 py-2.5 text-xs tabular-nums">
+              <div className="font-semibold text-[#102349] pb-1 mb-1.5 border-b border-[#DCE8F2]">
                 {activeStep.label}
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between gap-4">
-                  <span className="text-[#64748B]">Сумма:</span>
-                  <span className={`font-semibold ${activeStep.kind === 'deduction' ? 'text-[#B91C1C]' : 'text-[#1E3A5F]'}`}>
+                  <span className="text-[#526985]">Сумма:</span>
+                  <span className={`font-semibold ${activeStep.kind === 'deduction' ? 'text-[#16469A]' : 'text-[#07566A]'}`}>
                     {activeStep.kind === 'deduction'
-                      ? formatDemoMoney(-activeStep.value, unit)
-                      : formatDemoMoney(activeStep.value, unit)}
+                      ? `${formatDemoMoney(-activeStep.value, unit)} (${formatRub(-activeStep.value)})`
+                      : `${formatDemoMoney(activeStep.value, unit)} (${formatRub(activeStep.value)})`}
                   </span>
                 </div>
                 {totalRevenue > 0 && (
                   <div className="flex justify-between gap-4">
-                    <span className="text-[#64748B]">Доля от выручки:</span>
-                    <span className="font-medium text-[#334155]">
+                    <span className="text-[#526985]">Доля от выручки:</span>
+                    <span className="font-medium text-[#102349]">
                       {formatNum((activeStep.value / totalRevenue) * 100, 1)}%
                     </span>
                   </div>
@@ -741,6 +805,10 @@
               </div>
             </div>
           )}
+          <details className="dashboard-details">
+            <summary>Точные значения финансового результата</summary>
+            <ul>{steps.map((s) => <li key={s.id}><strong>{s.label}:</strong> {formatRub(s.kind === 'deduction' ? -s.value : s.value)}</li>)}</ul>
+          </details>
         </div>
       );
     }
@@ -1067,28 +1135,29 @@
       return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1 bg-[#F1F5F9] p-1 rounded-sm border border-[#E2E8F0]">
+            <div className="inline-flex items-center gap-1 bg-[#F5F8FC] p-1 rounded-sm border border-[#DCE8F2]">
               {metricOptions.map((opt) => (
                 <button
                   key={opt.key}
                   type="button"
+                  aria-pressed={metricKey === opt.key}
                   onClick={() => setMetricKey(opt.key)}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-sm transition-colors ${
                     metricKey === opt.key
-                      ? 'bg-[#2B4C7E] text-white'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'bg-[#16469A] text-white'
+                      : 'text-[#526985] hover:text-[#102349]'
                   }`}
                 >
                   {opt.label}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-3 text-[11px] text-[#64748B]">
+            <div className="flex items-center gap-3 text-[11px] text-[#526985]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#2B4C7E]" /> Факт
+                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#16469A]" /> Факт
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-0.5 h-3 bg-[#0F172A]" /> План
+                <span className="w-0.5 h-3 bg-[#102349]" /> План
               </span>
             </div>
           </div>
@@ -1100,37 +1169,42 @@
               const diffPp = factVal - planVal;
               const isSelected = activeUnitId === u.unitId;
               const isDimmed = activeUnitId !== 'ALL' && !isSelected;
-              const barPct = Math.max(0, Math.min(100, (factVal / maxPct) * 100));
-              const planPct = Math.max(0, Math.min(100, (planVal / maxPct) * 100));
+              const minPct = Math.min(0, Math.floor(Math.min(...sorted.flatMap((v) => [v[metricKey], v[`${metricKey}Plan`]])) / 10) * 10);
+              const rangePct = Math.max(1, maxPct - minPct);
+              const zeroPct = ((0 - minPct) / rangePct) * 100;
+              const factPct = ((factVal - minPct) / rangePct) * 100;
+              const planPct = ((planVal - minPct) / rangePct) * 100;
+              const barPct = Math.abs(factPct - zeroPct);
 
               return (
                 <button
                   key={u.unitId}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => onSelectUnit && onSelectUnit(isSelected ? 'ALL' : u.unitId)}
                   className={`w-full text-left p-3 rounded-sm border transition-all ${
                     isSelected
-                      ? 'bg-[#F8FAFC] border-[#2B4C7E] shadow-xs'
-                      : 'bg-white border-[#E2E8F0] hover:border-[#94A3B8]'
+                      ? 'bg-[#F5F8FC] border-[#16469A] shadow-xs'
+                      : 'bg-white border-[#DCE8F2] hover:border-[#526985]'
                   } ${isDimmed ? 'opacity-55 hover:opacity-90' : ''}`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-[#0F172A]">{u.unitNameRu}</span>
+                      <span className="text-xs font-semibold text-[#102349]">{u.unitNameRu}</span>
                       {isSelected && (
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-[#2B4C7E]/10 text-[#2B4C7E] rounded-sm">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-[#16469A]/10 text-[#16469A] rounded-sm">
                           Фильтр
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-xs tabular-nums">
-                      <span className="text-[11px] text-[#64748B]">
-                        Выручка: <strong className="text-[#334155]">{formatDemoValue(u.revFact, unit)}</strong>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums">
+                      <span className="text-[11px] text-[#526985]">
+                        Выручка: <strong className="text-[#102349]">{formatDemoMoney(u.revFact, unit)}</strong>
                       </span>
-                      <span className="font-bold text-[#0F172A]">{formatNum(factVal, 1)}%</span>
+                      <span className="font-bold text-[#102349]">{formatNum(factVal, 1)}%</span>
                       <span
                         className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-sm ${
-                          diffPp >= 0 ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEE2E2] text-[#B91C1C]'
+                          diffPp >= 0 ? 'bg-[#DDF4F3] text-[#07566A]' : 'bg-[#DCE8F2] text-[#16469A]'
                         }`}
                       >
                         {diffPp >= 0 ? '+' : ''}{formatNum(diffPp, 1)} п.п.
@@ -1139,28 +1213,30 @@
                   </div>
 
                   {/* Горизонтальная шкала с маркером плана */}
-                  <div className="relative h-3 bg-[#F1F5F9] rounded-[2px] overflow-visible">
+                  <div className="relative h-3 bg-[#F5F8FC] rounded-[2px] overflow-visible">
                     <div
-                      className="h-full rounded-[2px] transition-all duration-300"
+                      className="absolute top-0 bottom-0 rounded-[2px] transition-all duration-300"
                       style={{
+                        left: `${Math.min(zeroPct, factPct)}%`,
                         width: `${barPct}%`,
-                        backgroundColor: isSelected ? '#1E3A5F' : '#2B4C7E',
+                        backgroundColor: isSelected ? '#07566A' : '#16469A',
                       }}
                     />
+                    <div className="absolute top-0 bottom-0 w-px bg-[#526985]" style={{left: `${zeroPct}%`}} aria-hidden="true" />
                     <div
-                      className="absolute top-[-3px] bottom-[-3px] w-[2px] bg-[#0F172A]"
+                      className="absolute top-[-3px] bottom-[-3px] w-[2px] bg-[#102349]"
                       style={{ left: `${planPct}%` }}
                       title={`План: ${formatNum(planVal, 1)}%`}
                     />
                   </div>
 
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B] tabular-nums">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#526985] tabular-nums">
                     <span>
-                      Вал. маржа: <strong className="text-[#334155]">{formatNum(u.gmPct, 1)}%</strong> •
-                      EBITDA: <strong className="text-[#334155]">{formatNum(u.ebitdaMargin, 1)}%</strong> •
-                      Чистая: <strong className="text-[#334155]">{formatNum(u.netMargin, 1)}%</strong>
+                      Вал. маржа: <strong className="text-[#102349]">{formatNum(u.gmPct, 1)}%</strong> •
+                      EBITDA: <strong className="text-[#102349]">{formatNum(u.ebitdaMargin, 1)}%</strong> •
+                      Чистая: <strong className="text-[#102349]">{formatNum(u.netMargin, 1)}%</strong>
                     </span>
-                    <span>План: {formatNum(planVal, 1)}%</span>
+                    <span>План: {formatNum(planVal, 4)}% · факт: {formatNum(factVal, 4)}% (округлено)</span>
                   </div>
                 </button>
               );
@@ -1179,22 +1255,26 @@
 
       return (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#526985]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-2 rounded-[1px] bg-[#2B4C7E]" /> Факт
+                <span className="w-3 h-2 rounded-[1px] bg-[#16469A]" /> Факт
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-0.5 h-3.5 bg-[#0F172A]" /> План
+                <span className="w-0.5 h-3.5 bg-[#102349]" /> План
               </span>
             </div>
           </div>
 
           <div className="space-y-3">
             {items.map((item) => {
+              const scaleMin = Math.min(0, item.plan, item.fact) * 1.15;
               const scaleMax = Math.max(item.plan, item.fact, 1) * 1.15;
-              const factWidthPct = Math.max(0, Math.min(100, (Math.max(0, item.fact) / scaleMax) * 100));
-              const planPosPct = Math.max(0, Math.min(100, (Math.max(0, item.plan) / scaleMax) * 100));
+              const scaleRange = scaleMax - scaleMin;
+              const zeroPosPct = ((0 - scaleMin) / scaleRange) * 100;
+              const factPosPct = ((item.fact - scaleMin) / scaleRange) * 100;
+              const factWidthPct = Math.abs(factPosPct - zeroPosPct);
+              const planPosPct = ((item.plan - scaleMin) / scaleRange) * 100;
               const favorable = item.diff >= 0;
               const isActive = activeId === item.id;
 
@@ -1203,6 +1283,8 @@
                   key={item.id}
                   role="button"
                   tabIndex={0}
+                  aria-expanded={isActive}
+                  aria-label={`${item.label}: план ${formatRub(item.plan)}, факт ${formatRub(item.fact)}`}
                   onMouseEnter={() => setActiveId(item.id)}
                   onMouseLeave={() => setActiveId(null)}
                   onClick={() => setActiveId((prev) => (prev === item.id ? null : item.id))}
@@ -1214,21 +1296,21 @@
                   }}
                   className={`relative rounded-sm border p-3 sm:px-4 sm:py-3 transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-[#F8FAFC] border-[#94A3B8]'
-                      : 'bg-white border-[#E2E8F0] hover:border-[#CBD5E1]'
+                      ? 'bg-[#F5F8FC] border-[#526985]'
+                      : 'bg-white border-[#DCE8F2] hover:border-[#DCE8F2]'
                   }`}
                 >
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-4 items-center">
                     {/* Название показателя */}
                     <div className="md:col-span-3 flex items-baseline justify-between md:block">
-                      <span className="text-xs font-semibold text-[#0F172A]">{item.label}</span>
+                      <span className="text-xs font-semibold text-[#102349]">{item.label}</span>
                       <div className="flex items-center gap-2 md:hidden tabular-nums">
-                        <span className="text-sm font-bold text-[#0F172A]">
+                        <span className="text-sm font-bold text-[#102349]">
                           {formatDemoValue(item.fact, unit)}
                         </span>
                         <span
                           className={`px-1.5 py-0.5 rounded-sm text-[11px] font-semibold ${
-                            favorable ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEE2E2] text-[#B91C1C]'
+                            favorable ? 'bg-[#DDF4F3] text-[#07566A]' : 'bg-[#DCE8F2] text-[#16469A]'
                           }`}
                         >
                           {item.diffPct >= 0 ? '+' : ''}{formatNum(item.diffPct, 1)}%
@@ -1238,16 +1320,18 @@
 
                     {/* Горизонтальный Bullet Chart */}
                     <div className="md:col-span-6 py-1">
-                      <div className="relative h-5 bg-[#F1F5F9] rounded-[2px] flex items-center">
+                      <div className="relative h-5 bg-[#F5F8FC] rounded-[2px] flex items-center">
                         <div
-                          className="h-3 rounded-[1px] transition-all duration-300"
+                          className="absolute h-3 rounded-[1px] transition-all duration-300"
                           style={{
+                            left: `${Math.min(zeroPosPct, factPosPct)}%`,
                             width: `${factWidthPct}%`,
-                            backgroundColor: isActive ? '#1E3A5F' : '#2B4C7E',
+                            backgroundColor: isActive ? '#07566A' : '#16469A',
                           }}
                         />
+                        <div className="absolute top-0 bottom-0 w-px bg-[#526985]" style={{left: `${zeroPosPct}%`}} aria-hidden="true" />
                         <div
-                          className="absolute top-[-3px] bottom-[-3px] w-[2.5px] bg-[#0F172A] rounded-[1px]"
+                          className="absolute top-[-3px] bottom-[-3px] w-[2.5px] bg-[#102349] rounded-[1px]"
                           style={{ left: `calc(${planPosPct}% - 1px)` }}
                           aria-hidden="true"
                         />
@@ -1256,12 +1340,12 @@
 
                     {/* Факт и отклонение от бюджета (десктоп / планшет) */}
                     <div className="hidden md:flex md:col-span-3 items-center justify-end gap-2.5 tabular-nums">
-                      <span className="text-sm font-bold text-[#0F172A]">
+                      <span className="text-sm font-bold text-[#102349]">
                         {formatDemoValue(item.fact, unit)}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-sm text-[11px] font-semibold min-w-[54px] text-center ${
-                          favorable ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEE2E2] text-[#B91C1C]'
+                          favorable ? 'bg-[#DDF4F3] text-[#07566A]' : 'bg-[#DCE8F2] text-[#16469A]'
                         }`}
                       >
                         {item.diffPct >= 0 ? '+' : ''}{formatNum(item.diffPct, 1)}%
@@ -1271,17 +1355,17 @@
 
                   {/* Всплывающая подсказка с единицами измерения */}
                   {isActive && (
-                    <div className="mt-2.5 pt-2 border-t border-[#E2E8F0] flex flex-wrap items-center gap-x-5 gap-y-1 text-xs tabular-nums">
-                      <span className="text-[#64748B]">
-                        План: <strong className="text-[#334155]">{formatDemoMoney(item.plan, unit)}</strong>
+                    <div className="mt-2.5 pt-2 border-t border-[#DCE8F2] flex flex-wrap items-center gap-x-5 gap-y-1 text-xs tabular-nums">
+                      <span className="text-[#526985]">
+                        План: <strong className="text-[#102349]">{formatDemoMoney(item.plan, unit)} ({formatRub(item.plan)})</strong>
                       </span>
-                      <span className="text-[#64748B]">
-                        Факт: <strong className="text-[#1E3A5F]">{formatDemoMoney(item.fact, unit)}</strong>
+                      <span className="text-[#526985]">
+                        Факт: <strong className="text-[#07566A]">{formatDemoMoney(item.fact, unit)} ({formatRub(item.fact)})</strong>
                       </span>
-                      <span className="text-[#64748B]">
+                      <span className="text-[#526985]">
                         Отклонение:{' '}
-                        <strong className={favorable ? 'text-[#15803D]' : 'text-[#B91C1C]'}>
-                          {formatDemoMoney(item.diff, unit, { showSign: true })} ({item.diffPct >= 0 ? '+' : ''}{formatNum(item.diffPct, 1)}%)
+                        <strong className={favorable ? 'text-[#07566A]' : 'text-[#16469A]'}>
+                          {formatDemoMoney(item.diff, unit, { showSign: true })} ({formatRub(item.diff, true)}; {item.diffPct >= 0 ? '+' : ''}{formatNum(item.diffPct, 1)}%)
                         </strong>
                       </span>
                     </div>
@@ -4785,8 +4869,8 @@
       };
 
       return (
-        <div className="space-y-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#222824]/12 pb-6">
+        <div className={`space-y-8 ${subTab === 'dashboard' ? 'dashboard-view' : ''}`}>
+          <div className="dashboard-header flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#222824]/12 pb-6">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#ED8A40]/12 border border-[#ED8A40]/60 rounded-sm text-xs font-semibold text-[#B45916]">
                 <Icons.Info className="w-3.5 h-3.5" />
@@ -4798,7 +4882,7 @@
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex flex-wrap gap-1.5 bg-[#FAF9F6] p-1 border border-[#222824]/12 rounded-sm">
+              <div className="dashboard-tabs flex flex-wrap gap-1.5 bg-[#FAF9F6] p-1 border border-[#222824]/12 rounded-sm">
                 {[
                   { id: 'dashboard', label: 'Панель руководителя', icon: Icons.BarChart3 },
                   { id: 'cashflow', label: 'Монитор ликвидности', icon: Icons.Wallet },
@@ -4810,6 +4894,7 @@
                     <button
                       key={t.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setSubTab(t.id)}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-sm transition-colors ${
                         active
@@ -4836,6 +4921,7 @@
                   <button
                     key={u.id}
                     type="button"
+                    aria-pressed={displayUnit === u.id}
                     onClick={() => setDisplayUnit(u.id)}
                     className={`px-2.5 py-2 text-xs font-semibold rounded-sm transition-colors ${
                       displayUnit === u.id
@@ -4853,18 +4939,19 @@
           {subTab === 'dashboard' && (
             <div className="space-y-5">
               {/* Компактная панель фильтров и вкладок */}
-              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-[#DCE8F2]">
                 <div className="flex flex-wrap items-center gap-y-2.5 gap-x-4">
                   <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Период">
                     {['YEAR', 'Q1', 'Q2', 'Q3', 'Q4'].map((p) => (
                       <button
                         key={p}
                         type="button"
+                        aria-pressed={periodFilter === p}
                         onClick={() => setPeriodFilter(p)}
                         className={`px-2.5 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
                           periodFilter === p
-                            ? 'bg-[#1E293B] text-white'
-                            : 'bg-white text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+                            ? 'bg-[#16469A] text-white'
+                            : 'bg-white text-[#526985] hover:text-[#102349] hover:bg-[#F5F8FC]'
                         }`}
                       >
                         {p === 'YEAR' ? 'Весь год' : p}
@@ -4872,7 +4959,7 @@
                     ))}
                   </div>
 
-                  <span className="hidden sm:inline-block w-px h-5 bg-[#CBD5E1]" aria-hidden="true" />
+                  <span className="hidden sm:inline-block w-px h-5 bg-[#DCE8F2]" aria-hidden="true" />
 
                   <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Направление бизнеса">
                     {[
@@ -4884,11 +4971,12 @@
                       <button
                         key={u.id}
                         type="button"
+                        aria-pressed={unitFilter === u.id}
                         onClick={() => setUnitFilter(u.id)}
                         className={`px-2.5 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
                           unitFilter === u.id
-                            ? 'bg-[#2B4C7E] text-white'
-                            : 'bg-white text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+                            ? 'bg-[#16469A] text-white'
+                            : 'bg-white text-[#526985] hover:text-[#102349] hover:bg-[#F5F8FC]'
                         }`}
                       >
                         {u.label}
@@ -4899,11 +4987,11 @@
 
                 {/* Аналитические представления и явная индикация масштаба */}
                 <div className="flex flex-wrap items-center gap-3 self-start xl:self-auto">
-                  <span className="text-[11px] font-medium text-[#64748B]">
-                    Масштаб: <strong className="text-[#0F172A]">{unitLabel}</strong>
+                  <span className="text-[11px] font-medium text-[#526985]">
+                    Масштаб: <strong className="text-[#102349]">{unitLabel}</strong>
                   </span>
                   <div
-                    className="inline-flex flex-wrap items-center gap-1 bg-[#E2E8F0]/70 p-1 rounded-sm"
+                    className="inline-flex flex-wrap items-center gap-1 bg-[#DCE8F2]/70 p-1 rounded-sm"
                     role="tablist"
                     aria-label="Представления панели руководителя"
                   >
@@ -4920,8 +5008,8 @@
                         onClick={() => setDashSubView(v.id)}
                         className={`px-3 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
                           dashSubView === v.id
-                            ? 'bg-white text-[#0F172A] shadow-xs'
-                            : 'text-[#475569] hover:text-[#0F172A]'
+                            ? 'bg-white text-[#102349] shadow-xs'
+                            : 'text-[#526985] hover:text-[#102349]'
                         }`}
                       >
                         {v.label}
@@ -4973,19 +5061,19 @@
                 ].map((k) => (
                   <div
                     key={k.title}
-                    className="bg-white border border-[#E2E8F0] rounded-sm p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] h-full min-w-0"
+                    className="dashboard-card bg-white border border-[#DCE8F2] rounded-sm p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] h-full min-w-0"
                   >
-                    <div className="text-xs font-medium text-[#64748B] leading-snug">
+                    <div className="text-xs font-medium text-[#526985] leading-snug">
                       {k.title}
                     </div>
 
-                    <div className="text-lg sm:text-xl font-bold tracking-tight text-[#0F172A] tabular-nums leading-tight my-1.5">
+                    <div className="text-lg sm:text-xl font-bold tracking-tight text-[#102349] tabular-nums leading-tight my-1.5">
                       {k.val}
                     </div>
 
                     <div
                       className={`text-[11px] font-semibold tabular-nums leading-snug ${
-                        k.favorable ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                        k.favorable ? 'text-[#07566A]' : 'text-[#16469A]'
                       }`}
                     >
                       {k.delta}
@@ -4997,16 +5085,16 @@
               {/* Представление 1: Общий обзор */}
               {dashSubView === 'overview' && (
                 <div className="space-y-5">
-                  <div className="bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5">
-                    <h3 className="text-sm font-semibold text-[#0F172A] mb-3">
+                  <div className="dashboard-card bg-white border border-[#DCE8F2] rounded-sm p-4 sm:p-5">
+                    <h3 className="text-sm font-semibold text-[#102349] mb-3">
                       Динамика выручки и валовой маржи
                     </h3>
                     <ExecutiveRevenueMarginChart data={dashboardData.monthlySeries} unit={displayUnit} />
                   </div>
 
-                  <div className="bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5">
-                    <h3 className="text-sm font-semibold text-[#0F172A] mb-3">
-                      Формирование финансового результата
+                  <div className="dashboard-card bg-white border border-[#DCE8F2] rounded-sm p-4 sm:p-5">
+                    <h3 className="text-sm font-semibold text-[#102349] mb-3">
+                      Формирование финансового результата ({unitLabel})
                     </h3>
                     <ExecutiveWaterfallChart
                       steps={dashboardData.waterfallSteps}
@@ -5020,8 +5108,8 @@
               {/* Представление 2: Прибыльность */}
               {dashSubView === 'profitability' && (
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-                  <div className="xl:col-span-5 bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5">
-                    <h3 className="text-sm font-semibold text-[#0F172A] mb-3">
+                  <div className="xl:col-span-5 bg-white border border-[#DCE8F2] rounded-sm p-4 sm:p-5">
+                    <h3 className="text-sm font-semibold text-[#102349] mb-3">
                       Сравнение рентабельности направлений
                     </h3>
                     <UnitProfitabilityComparisonChart
@@ -5032,9 +5120,9 @@
                     />
                   </div>
 
-                  <div className="xl:col-span-7 bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5">
-                    <h3 className="text-sm font-semibold text-[#0F172A] mb-3">
-                      Структура формирования прибыли
+                  <div className="xl:col-span-7 bg-white border border-[#DCE8F2] rounded-sm p-4 sm:p-5">
+                    <h3 className="text-sm font-semibold text-[#102349] mb-3">
+                      Структура формирования прибыли ({unitLabel})
                     </h3>
                     <ExecutiveWaterfallChart
                       steps={dashboardData.waterfallSteps}
@@ -5048,9 +5136,9 @@
               {/* Представление 3: Исполнение бюджета */}
               {dashSubView === 'budget' && (
                 <div className="space-y-5">
-                  <div className="bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5">
-                    <h3 className="text-sm font-semibold text-[#0F172A] mb-3">
-                      Исполнение бюджета по ключевым показателям
+                  <div className="dashboard-card bg-white border border-[#DCE8F2] rounded-sm p-4 sm:p-5">
+                    <h3 className="text-sm font-semibold text-[#102349] mb-3">
+                      Исполнение бюджета по ключевым показателям ({unitLabel})
                     </h3>
                     <ExecutiveBudgetBulletChart
                       items={[
@@ -5091,17 +5179,17 @@
                     />
                   </div>
 
-                  <div className="bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5 space-y-3">
+                  <div className="dashboard-card bg-white border border-[#DCE8F2] rounded-sm p-4 sm:p-5 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-[#0F172A]">
-                        План-фактный анализ ОПиУ
+                      <h3 className="text-sm font-semibold text-[#102349]">
+                        План-фактный анализ ОПиУ ({unitLabel}, проценты — отдельно)
                       </h3>
                       <div className="flex items-center gap-3 text-[11px] shrink-0">
-                        <span className="inline-flex items-center gap-1.5 text-[#15803D] font-medium">
-                          <span className="w-2 h-2 rounded-full bg-[#16A34A]" /> Благоприятное
+                        <span className="inline-flex items-center gap-1.5 text-[#07566A] font-medium">
+                          <span className="w-2 h-2 rounded-full bg-[#0799A5]" /> Благоприятное
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-[#B91C1C] font-medium">
-                          <span className="w-2 h-2 rounded-full bg-[#DC2626]" /> Неблагоприятное
+                        <span className="inline-flex items-center gap-1.5 text-[#16469A] font-medium">
+                          <span className="w-2 h-2 rounded-full bg-[#16469A]" /> Неблагоприятное
                         </span>
                       </div>
                     </div>
@@ -5109,7 +5197,7 @@
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[540px] text-left border-collapse text-xs">
                         <thead>
-                          <tr className="border-b border-[#CBD5E1] text-[#64748B] text-[11px] uppercase tracking-wider bg-[#F8FAFC]">
+                          <tr className="border-b border-[#DCE8F2] text-[#526985] text-[11px] uppercase tracking-wider bg-[#F5F8FC]">
                             <th className="py-2.5 px-3 font-semibold">Показатель</th>
                             <th className="py-2.5 px-3 text-right font-semibold">План</th>
                             <th className="py-2.5 px-3 text-right font-semibold">Факт</th>
@@ -5117,7 +5205,7 @@
                             <th className="py-2.5 px-3 text-right font-semibold">Откл., % / п.п.</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#E2E8F0] tabular-nums">
+                        <tbody className="divide-y divide-[#DCE8F2] tabular-nums">
                           {dashboardData.planFactRows.map((row) => {
                             const diff = row.fact - row.plan;
                             const diffPct = row.plan !== 0 ? (diff / Math.abs(row.plan)) * 100 : 0;
@@ -5133,17 +5221,17 @@
 
                             const badgeCls =
                               status === 'favorable'
-                                ? 'bg-[#DCFCE7] text-[#15803D]'
+                                ? 'bg-[#DDF4F3] text-[#07566A]'
                                 : status === 'unfavorable'
-                                ? 'bg-[#FEE2E2] text-[#B91C1C]'
-                                : 'bg-[#F1F5F9] text-[#64748B]';
+                                ? 'bg-[#DCE8F2] text-[#16469A]'
+                                : 'bg-[#F5F8FC] text-[#526985]';
 
                             const textCls =
                               status === 'favorable'
-                                ? 'text-[#15803D]'
+                                ? 'text-[#07566A]'
                                 : status === 'unfavorable'
-                                ? 'text-[#B91C1C]'
-                                : 'text-[#64748B]';
+                                ? 'text-[#16469A]'
+                                : 'text-[#526985]';
 
                             const formattedPlan = row.isPercent
                               ? `${formatNum(row.plan, 1)}%`
@@ -5163,23 +5251,23 @@
                                 key={row.id}
                                 className={
                                   row.isFinal
-                                    ? 'bg-[#F1F5F9] font-semibold'
+                                    ? 'bg-[#F5F8FC] font-semibold'
                                     : row.isTotal
-                                    ? 'bg-[#F8FAFC] font-semibold'
-                                    : 'hover:bg-[#F8FAFC]/70'
+                                    ? 'bg-[#F5F8FC] font-semibold'
+                                    : 'hover:bg-[#F5F8FC]/70'
                                 }
                               >
-                                <td className={`py-2.5 px-3 ${row.isPercent ? 'pl-6 text-[#64748B] italic' : 'text-[#0F172A]'}`}>
+                                <td className={`py-2.5 px-3 ${row.isPercent ? 'pl-6 text-[#526985] italic' : 'text-[#102349]'}`}>
                                   {row.label}
                                 </td>
-                                <td className="py-2.5 px-3 text-right text-[#64748B] whitespace-nowrap">{formattedPlan}</td>
-                                <td className="py-2.5 px-3 text-right text-[#0F172A] font-semibold whitespace-nowrap">{formattedFact}</td>
-                                <td className={`py-2.5 px-3 text-right font-medium whitespace-nowrap ${textCls}`}>
+                                <td data-label="План" className="py-2.5 px-3 text-right text-[#526985] whitespace-nowrap">{formattedPlan}</td>
+                                <td data-label="Факт" className="py-2.5 px-3 text-right text-[#102349] font-semibold whitespace-nowrap">{formattedFact}</td>
+                                <td data-label="Отклонение" className={`py-2.5 px-3 text-right font-medium whitespace-nowrap ${textCls}`}>
                                   {row.isPercent ? '—' : formattedDiff}
                                 </td>
-                                <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                                <td data-label="Откл., % / п.п." className="py-2.5 px-3 text-right whitespace-nowrap">
                                   <span className={`inline-block px-2 py-0.5 rounded-sm text-[11px] font-semibold ${badgeCls}`}>
-                                    {formattedPct}
+                                    {formattedPct} · {status === 'favorable' ? 'благоприятно' : status === 'unfavorable' ? 'неблагоприятно' : 'без оценки'}
                                   </span>
                                 </td>
                               </tr>
@@ -6008,7 +6096,7 @@
             <button
               type="button"
               onClick={onNavigateBuild}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-xs font-semibold rounded-sm"
+              className="dashboard-build-action inline-flex items-center gap-2 px-5 py-2.5 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-xs font-semibold rounded-sm"
             >
               Перейти к настройке своего решения
               <Icons.ArrowRight className="w-4 h-4" />
