@@ -6285,6 +6285,80 @@
 </html>`;
     }
 
+    // Локальные файлы загружаются только при экспорте и разрешаются относительно страницы Pages.
+    let pdfLibraryPromise;
+    function loadPdfLibrary() {
+      if (!pdfLibraryPromise) {
+        const loadScript = (path) => new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = new URL(path, document.baseURI).href;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Не удалось загрузить компоненты PDF'));
+          document.head.appendChild(script);
+        });
+        pdfLibraryPromise = (async () => {
+          if (!window.pdfMake) await loadScript('vendor/pdfmake/pdfmake.min.js');
+          await loadScript('vendor/pdfmake/vfs_fonts.js');
+          if (!window.pdfMake?.createPdf) throw new Error('Библиотека PDF недоступна');
+          return window.pdfMake;
+        })().catch((error) => { pdfLibraryPromise = null; throw error; });
+      }
+      return pdfLibraryPromise;
+    }
+
+    function buildProposalPdf({ summary, proposalMeta, selectedTaskNames, roiStats, todayStr }) {
+      const heading = (text) => ({ text, style: 'heading', margin: [0, 15, 0, 6], headlineLevel: 1 });
+      const money = (value) => formatRub(value).replace(/\u00a0/g, ' ');
+      const taskText = selectedTaskNames.length ? selectedTaskNames : ['Индивидуальная конфигурация системы финансового управления и аналитики.'];
+      const moduleRows = summary.selectedModules.map((m) => [
+        { stack: [{ text: m.nameRu, bold: true }, { text: m.baseScopeRu, color: '#58635d', margin: [0, 3, 0, 0] }, ...m.deliverablesRu.map((d) => ({ text: '• ' + d, fontSize: 9 }))] },
+        { text: `${m.minWeeks}–${m.maxWeeks} нед.`, alignment: 'center' },
+        { text: money(m.price), alignment: 'right' },
+      ]);
+      const content = [
+        { text: 'NEXORA', fontSize: 22, bold: true, color: '#123F38' },
+        { text: 'Finance Intelligence Studio • От данных к решениям', fontSize: 9, color: '#58635d', margin: [0, 2, 0, 10] },
+        { text: 'КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ', fontSize: 15, bold: true, color: '#123F38' },
+        { text: `Дата формирования: ${todayStr}`, margin: [0, 4, 0, 0] },
+        ...(proposalMeta.companyName ? [{ text: `Подготовлено для: ${proposalMeta.companyName}`, bold: true, margin: [0, 4, 0, 0] }] : []),
+        heading('Задачи вашего бизнеса'),
+        ...taskText.map((t) => ({ text: '• ' + t, margin: [0, 0, 0, 3] })),
+        ...(proposalMeta.notes ? [{ text: [{ text: 'Комментарий: ', bold: true }, proposalMeta.notes], margin: [0, 4, 0, 0] }] : []),
+        heading('Предлагаемое решение'),
+        { text: buildProposedSolutionText(summary) },
+        heading('Состав проекта и стоимость'),
+        { table: { headerRows: 1, widths: ['*', 62, 85], body: [
+          [{ text: 'Модуль и результаты', bold: true }, { text: 'Срок', bold: true, alignment: 'center' }, { text: 'Стоимость', bold: true, alignment: 'right' }],
+          ...moduleRows,
+        ] }, layout: 'lightHorizontalLines' },
+        heading('Результаты для бизнеса'),
+        ...summary.selectedModules.map((m) => ({ text: [{ text: m.nameRu + ': ', bold: true }, m.businessResultRu], margin: [0, 0, 0, 5] })),
+        heading('Сроки и стоимость проекта'),
+        { text: `Ориентировочный срок: ${summary.minWeeks}–${summary.maxWeeks} недель`, bold: true },
+        { text: `Базовая стоимость модулей: ${money(summary.modulesRaw)}`, margin: [0, 5, 0, 0] },
+        { text: `Пакетная скидка (${Math.round(summary.discountRate * 100)}%): ${summary.discountAmount ? '−' + money(summary.discountAmount) : money(0)}` },
+        ...(summary.addonsTotal > 0 ? [{ text: `Дополнительные работы (без скидки): ${summary.hasFromPrice ? 'от ' : ''}${money(summary.addonsTotal)}` }] : []),
+        { text: `Итоговая разовая стоимость: ${summary.hasFromPrice ? 'от ' : ''}${money(summary.oneTimeTotal)}`, bold: true, color: '#123F38', fontSize: 13, margin: [0, 5, 0, 0] },
+        heading('Дополнительные работы и сопровождение'),
+        ...(summary.chosenAddons.length ? [{ table: { headerRows: 1, widths: ['*', 50, 90], body: [
+          [{ text: 'Работа', bold: true }, { text: 'Кол-во', bold: true }, { text: 'Стоимость', bold: true, alignment: 'right' }],
+          ...summary.chosenAddons.map((a) => [a.nameRu, `${a.qty} ед.`, { text: `${a.isFromPrice ? 'от ' : ''}${money(a.unitPrice * a.qty)}`, alignment: 'right' }]),
+        ] }, layout: 'lightHorizontalLines' }] : [{ text: 'Дополнительные работы не выбраны.' }]),
+        { text: `Сопровождение: ${summary.chosenSupport.length ? summary.chosenSupport.map((s) => s.nameRu).join(' + ') : 'не выбрано'}`, margin: [0, 7, 0, 0] },
+        ...(summary.monthlyTotal > 0 ? [{ text: `Стоимость сопровождения: от ${money(summary.monthlyTotal)} / мес.`, bold: true }] : []),
+        ...(proposalMeta.includeRoi ? [heading('Оценочный эффект автоматизации'), { text: `Высвобождение времени: ${formatNum(roiStats.savedHours, 0)} ч/мес. • Годовая оценка: ${money(roiStats.grossMonthly * 12)}${roiStats.payback !== null ? ` • Условный ориентир окупаемости: ~${formatNum(roiStats.payback, 1)} мес.` : ''}` }, { text: 'Высвобождение рабочего времени не гарантирует прямой денежной экономии.', fontSize: 9, color: '#58635d', margin: [0, 4, 0, 0] }] : []),
+        heading('Существенные допущения и ограничения'),
+        { text: 'Расчёт предварительный. Финальная смета и календарный план утверждаются после аудита источников данных. Налоговый режим и порядок учёта НДС уточняются в договоре. Лицензии стороннего ПО оплачиваются отдельно.', fontSize: 9 },
+        ...(summary.hasFromPrice ? [{ text: 'Стоимость индивидуальных интеграций («от») уточняется после оценки API и структуры данных.', fontSize: 9, margin: [0, 3, 0, 0] }] : []),
+        ...(summary.selectedModules.some((m) => m.isDemoOnly) ? [{ text: 'ИИ-ассистент по финансам представлен как демонстрационный прототип; промышленный контур согласуется отдельно.', fontSize: 9, margin: [0, 3, 0, 0] }] : []),
+      ];
+      return { pageSize: 'A4', pageMargins: [38, 38, 38, 42], content,
+        defaultStyle: { font: 'Roboto', fontSize: 10, color: '#222824', lineHeight: 1.15 },
+        styles: { heading: { fontSize: 11, bold: true, color: '#9A4D17' } },
+        footer: (current, total) => ({ text: `NEXORA  •  ${current} / ${total}`, alignment: 'right', fontSize: 8, color: '#58635d', margin: [38, 8, 38, 0] }),
+      };
+    }
+
     function ProposalView({
       summary,
       effectiveStatuses,
@@ -6296,6 +6370,7 @@
       onApplyQuickPreset,
     }) {
       const [exportNotice, setExportNotice] = useState('');
+      const [pdfBusy, setPdfBusy] = useState(false);
 
       const todayStr = new Date().toLocaleDateString('ru-RU', {
         day: '2-digit',
@@ -6321,6 +6396,32 @@
         const payback = netMonthly > 0 && summary.oneTimeTotal > 0 ? summary.oneTimeTotal / netMonthly : null;
         return { savedHours, grossMonthly, netMonthly, payback };
       }, [impact, summary.monthlyTotal, summary.oneTimeTotal]);
+
+      const handleDownloadPdf = async () => {
+        setPdfBusy(true);
+        setExportNotice('Формируем PDF…');
+        try {
+          const pdfMake = await loadPdfLibrary();
+          const definition = buildProposalPdf({ summary, proposalMeta, selectedTaskNames, roiStats, todayStr });
+          const blob = await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('Превышено время формирования PDF')), 30000);
+            try { pdfMake.createPdf(definition).getBlob((result) => { clearTimeout(timer); resolve(result); }); }
+            catch (error) { clearTimeout(timer); reject(error); }
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          const safeName = (proposalMeta.companyName || 'NEXORA').replace(/[^a-zA-Zа-яА-ЯёЁ0-9_-]/g, '_').slice(0, 80);
+          a.download = `КП_${safeName}_${todayStr}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          setExportNotice('PDF сформирован и передан браузеру для скачивания.');
+        } catch (error) {
+          setExportNotice('Не удалось сформировать PDF. Проверьте доступность файлов сайта и попробуйте снова. Скачивание HTML по-прежнему доступно.');
+        } finally { setPdfBusy(false); }
+      };
 
       const handleDownloadHtml = () => {
         try {
@@ -6393,7 +6494,12 @@
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#123F38] hover:bg-[#0D2E29] disabled:bg-[#B8C7BF] text-[#FAF9F6] text-xs font-semibold rounded-sm transition-colors"
                 >
                   <Icons.Download className="w-4 h-4 text-[#ED8A40]" />
-                  Скачать коммерческое предложение
+                  Скачать HTML
+                </button>
+                <button type="button" disabled={summary.selectedCount === 0 || pdfBusy} onClick={handleDownloadPdf}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#123F38] hover:bg-[#0D2E29] disabled:bg-[#B8C7BF] text-[#FAF9F6] text-xs font-semibold rounded-sm transition-colors">
+                  <Icons.Download className="w-4 h-4 text-[#ED8A40]" />
+                  {pdfBusy ? 'Формируем PDF…' : 'Скачать PDF'}
                 </button>
               </div>
             </div>
