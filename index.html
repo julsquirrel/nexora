@@ -46,6 +46,20 @@
     .home-active .home-mobile-summary { background: rgba(247,249,252,.97); border-color: #dce5ef; }
     .home-active .home-mobile-summary button { background: #083e9e; }
     .home-active .home-mobile-summary .home-summary-value { color: #0a1a3a; }
+    div.build-active { background: #f7f9fc; color: #0b1b3d; }
+    .build-active header, .build-active .home-mobile-summary { background: rgba(247,249,252,.97); border-color: #dce5ef; }
+    .build-active .home-brand { color: #0a1a3a; }
+    .build-active .home-brand-caption, .build-active .home-nav-button { color: #415678; }
+    .build-active .home-nav-button[aria-current="page"] { background: #e4eefc; color: #073c95; }
+    .build-active .home-nav-button span:first-child { color: #147f9b; }
+    .build-active .home-header-action, .build-active .home-mobile-summary button { background: #083e9e; color: white; }
+    .build-active button:focus-visible { outline: 3px solid #11a6bd; outline-offset: 3px; }
+    .build-view section, .build-view .build-summary, .build-view .build-empty { border-radius: 14px; }
+    .build-view .build-module { border-radius: 10px; }
+    .build-view .build-summary { box-shadow: 0 8px 25px rgba(22,56,91,.08); }
+    .build-view .build-summary-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .build-view .build-summary-row span:last-child { text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    @media (max-width: 639px) { .build-view .build-module-overview { flex-direction: column; } .build-view .build-module-overview > div { width: 100%; } .build-view .build-module-overview > div:last-child { justify-content: space-between; } }
     .home-preset { border-radius: 16px; }
     .home-hero-art { position: relative; isolation: isolate; }
     .home-hero-art::before { content: ''; position: absolute; inset: 12% 8% 5%; z-index: -1; background: radial-gradient(ellipse, rgba(44,168,210,.14), transparent 70%); }
@@ -3248,13 +3262,13 @@
       };
 
       return (
-        <div className="space-y-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#222824]/12 pb-6">
+        <div className="build-view space-y-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#102349]/12 pb-6">
             <div className="space-y-1.5">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#ED8A40]">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#0799a5]">
                 02 BUILD • Настройка решения
               </div>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[#222824]">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#102349]">
                 Адаптируйте конфигурацию под ваш бизнес
               </h2>
             </div>
@@ -3262,7 +3276,7 @@
               <button
                 type="button"
                 onClick={onNavigateDiscover}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7B837E] hover:text-[#222824]"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#526985] hover:text-[#102349]"
               >
                 <Icons.ArrowLeft className="w-3.5 h-3.5" />
                 К выбору задач
@@ -3271,7 +3285,7 @@
                 <button
                   type="button"
                   onClick={onRequestReset}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7B837E] hover:text-[#B45916]"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#526985] hover:text-[#076b78]"
                 >
                   <Icons.RotateCcw className="w-3.5 h-3.5" />
                   Очистить
@@ -3281,12 +3295,12 @@
           </div>
 
           {summary.selectedCount === 0 && !showAdvanced && (
-            <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-8 sm:p-10 text-center space-y-6">
+            <div className="build-empty bg-[#ffffff] border border-[#102349]/12 rounded-sm p-8 sm:p-10 text-center space-y-6">
               <div className="max-w-xl mx-auto space-y-2">
-                <h3 className="text-xl font-semibold text-[#222824]">
+                <h3 className="text-xl font-semibold text-[#102349]">
                   Конфигурация пока не выбрана
                 </h3>
-                <p className="text-sm text-[#7B837E] leading-relaxed">
+                <p className="text-sm text-[#526985] leading-relaxed">
                   Начните с одной из готовых конфигураций по вашей бизнес-задаче или откройте расширенную настройку, чтобы собрать решение самостоятельно из 12 модулей.
                 </p>
               </div>
@@ -3296,7 +3310,7 @@
                     key={p.id}
                     type="button"
                     onClick={() => onApplyPresetIds([p.id])}
-                    className="px-4 py-2.5 bg-[#F3F0EA] hover:bg-[#123F38] text-[#222824] hover:text-[#FAF9F6] border border-[#222824]/15 text-xs font-semibold rounded-sm transition-colors"
+                    className="px-4 py-2.5 bg-[#edf4fa] hover:bg-[#07566a] text-[#102349] hover:text-[#ffffff] border border-[#102349]/15 text-xs font-semibold rounded-sm transition-colors"
                   >
                     {p.nameRu}
                   </button>
@@ -3306,7 +3320,7 @@
                 <button
                   type="button"
                   onClick={() => setShowAdvanced(true)}
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#123F38] hover:text-[#ED8A40]"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#07566a] hover:text-[#0799a5]"
                 >
                   <Icons.Settings2 className="w-4 h-4" />
                   Открыть все 12 модулей (Расширенная настройка)
@@ -3319,56 +3333,57 @@
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-8 space-y-8">
                 {summary.selectedCount > 0 && (
-                  <section className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-6 space-y-6">
-                    <div className="flex items-center justify-between border-b border-[#222824]/10 pb-3">
+                  <section className="bg-[#ffffff] border border-[#102349]/12 rounded-sm p-6 space-y-6">
+                    <div className="flex items-center justify-between border-b border-[#102349]/10 pb-3">
                       <div>
-                        <h3 className="text-base font-semibold text-[#222824]">
+                        <h3 className="text-base font-semibold text-[#102349]">
                           Базовые параметры вашего проекта
                         </h3>
-                        <p className="text-xs text-[#7B837E] mt-0.5">
+                        <p className="text-xs text-[#526985] mt-0.5">
                           Показаны только настройки, влияющие на выбранные модули.
                         </p>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-[#7B837E]">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[#526985]">
                         Выбранные модули ({summary.selectedCount})
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="grid grid-cols-1 gap-3">
                         {summary.selectedModules.map((m) => (
-                          <span
+                          <div
                             key={m.id}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#123F38] text-[#FAF9F6] text-xs font-medium rounded-sm"
+                            className="build-module build-module-overview flex flex-wrap items-start justify-between gap-3 p-4 bg-[#e8f5f5] border border-[#008a84] text-[#102349]"
                           >
-                            <span>{m.nameRu}</span>
-                            <button
-                              type="button"
-                              onClick={() => onSetModuleStatus(m.id, 'inactive')}
-                              className="text-[#FAF9F6]/70 hover:text-[#ED8A40]"
-                              aria-label={`Исключить ${m.nameRu}`}
-                            >
-                              <Icons.X className="w-3.5 h-3.5" />
-                            </button>
-                          </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2"><Icons.Check className="w-4 h-4 text-[#008a84] shrink-0" /><h4 className="text-base font-semibold">{m.nameRu}</h4></div>
+                              <p className="text-sm text-[#304667] leading-relaxed mt-1">{m.shortDescRu}</p>
+                              <p className="text-xs text-[#526985] leading-relaxed mt-1">{m.baseScopeRu}</p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="text-sm font-bold tabular-nums whitespace-nowrap">{formatRub(m.price)}</span>
+                              <button type="button" onClick={() => onSetModuleStatus(m.id, 'inactive')} className="text-[#07566a] hover:text-[#0799a5] p-1" aria-label={`Исключить ${m.nameRu}`}><Icons.X className="w-4 h-4" /></button>
+                            </div>
+                          </div>
                         ))}
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                       {hasConnect && (
-                        <div className="p-4 bg-[#F3F0EA]/70 border border-[#222824]/10 rounded-sm space-y-2.5">
-                          <div className="text-xs font-semibold text-[#222824]">
+                        <div className="p-4 bg-[#edf4fa]/70 border border-[#102349]/10 rounded-sm space-y-2.5">
+                          <div className="text-xs font-semibold text-[#102349]">
                             Дополнительные источники данных
                           </div>
-                          <p className="text-[11px] text-[#7B837E]">
+                          <p className="text-[11px] text-[#526985]">
                             Сверх базовых (1С, CRM, банк). +15 000 ₽ за источник.
                           </p>
                           <div className="flex items-center gap-3 pt-1">
                             <button
                               type="button"
                               onClick={() => onSetAddonQty('opt_std_source', Math.max(0, (addonQuantities.opt_std_source || 0) - 1))}
-                              className="w-8 h-8 flex items-center justify-center bg-[#FAF9F6] border border-[#222824]/15 rounded-sm"
+                              aria-label="Уменьшить количество дополнительных источников данных"
+                              className="w-8 h-8 flex items-center justify-center bg-[#ffffff] border border-[#102349]/15 rounded-sm"
                             >
                               <Icons.Minus className="w-3.5 h-3.5" />
                             </button>
@@ -3378,7 +3393,8 @@
                             <button
                               type="button"
                               onClick={() => onSetAddonQty('opt_std_source', Math.min(10, (addonQuantities.opt_std_source || 0) + 1))}
-                              className="w-8 h-8 flex items-center justify-center bg-[#FAF9F6] border border-[#222824]/15 rounded-sm"
+                              aria-label="Увеличить количество дополнительных источников данных"
+                              className="w-8 h-8 flex items-center justify-center bg-[#ffffff] border border-[#102349]/15 rounded-sm"
                             >
                               <Icons.Plus className="w-3.5 h-3.5" />
                             </button>
@@ -3387,18 +3403,19 @@
                       )}
 
                       {hasMgmt && (
-                        <div className="p-4 bg-[#F3F0EA]/70 border border-[#222824]/10 rounded-sm space-y-2.5">
-                          <div className="text-xs font-semibold text-[#222824]">
+                        <div className="p-4 bg-[#edf4fa]/70 border border-[#102349]/10 rounded-sm space-y-2.5">
+                          <div className="text-xs font-semibold text-[#102349]">
                             Дополнительные юридические лица
                           </div>
-                          <p className="text-[11px] text-[#7B837E]">
+                          <p className="text-[11px] text-[#526985]">
                             В базу входит 1 юрлицо. Каждое доп. юрлицо — +25 000 ₽.
                           </p>
                           <div className="flex items-center gap-3 pt-1">
                             <button
                               type="button"
                               onClick={() => onSetAddonQty('opt_le_mgmt', Math.max(0, (addonQuantities.opt_le_mgmt || 0) - 1))}
-                              className="w-8 h-8 flex items-center justify-center bg-[#FAF9F6] border border-[#222824]/15 rounded-sm"
+                              aria-label="Уменьшить количество дополнительных юридических лиц"
+                              className="w-8 h-8 flex items-center justify-center bg-[#ffffff] border border-[#102349]/15 rounded-sm"
                             >
                               <Icons.Minus className="w-3.5 h-3.5" />
                             </button>
@@ -3408,7 +3425,8 @@
                             <button
                               type="button"
                               onClick={() => onSetAddonQty('opt_le_mgmt', Math.min(15, (addonQuantities.opt_le_mgmt || 0) + 1))}
-                              className="w-8 h-8 flex items-center justify-center bg-[#FAF9F6] border border-[#222824]/15 rounded-sm"
+                              aria-label="Увеличить количество дополнительных юридических лиц"
+                              className="w-8 h-8 flex items-center justify-center bg-[#ffffff] border border-[#102349]/15 rounded-sm"
                             >
                               <Icons.Plus className="w-3.5 h-3.5" />
                             </button>
@@ -3417,18 +3435,19 @@
                       )}
 
                       {hasGroup && (
-                        <div className="p-4 bg-[#F3F0EA]/70 border border-[#222824]/10 rounded-sm space-y-2.5">
-                          <div className="text-xs font-semibold text-[#222824]">
+                        <div className="p-4 bg-[#edf4fa]/70 border border-[#102349]/10 rounded-sm space-y-2.5">
+                          <div className="text-xs font-semibold text-[#102349]">
                             Дополнительные компании сверх 3 юрлиц
                           </div>
-                          <p className="text-[11px] text-[#7B837E]">
+                          <p className="text-[11px] text-[#526985]">
                             В консолидацию входят до 3 юрлиц. Сверх — +20 000 ₽ за юрлицо.
                           </p>
                           <div className="flex items-center gap-3 pt-1">
                             <button
                               type="button"
                               onClick={() => onSetAddonQty('opt_le_cons', Math.max(0, (addonQuantities.opt_le_cons || 0) - 1))}
-                              className="w-8 h-8 flex items-center justify-center bg-[#FAF9F6] border border-[#222824]/15 rounded-sm"
+                              aria-label="Уменьшить количество дополнительных компаний"
+                              className="w-8 h-8 flex items-center justify-center bg-[#ffffff] border border-[#102349]/15 rounded-sm"
                             >
                               <Icons.Minus className="w-3.5 h-3.5" />
                             </button>
@@ -3438,7 +3457,8 @@
                             <button
                               type="button"
                               onClick={() => onSetAddonQty('opt_le_cons', Math.min(20, (addonQuantities.opt_le_cons || 0) + 1))}
-                              className="w-8 h-8 flex items-center justify-center bg-[#FAF9F6] border border-[#222824]/15 rounded-sm"
+                              aria-label="Увеличить количество дополнительных компаний"
+                              className="w-8 h-8 flex items-center justify-center bg-[#ffffff] border border-[#102349]/15 rounded-sm"
                             >
                               <Icons.Plus className="w-3.5 h-3.5" />
                             </button>
@@ -3447,18 +3467,19 @@
                       )}
 
                       {hasDash && (
-                        <div className="p-4 bg-[#F3F0EA]/70 border border-[#222824]/10 rounded-sm space-y-2.5">
-                          <div className="text-xs font-semibold text-[#222824]">
+                        <div className="p-4 bg-[#edf4fa]/70 border border-[#102349]/10 rounded-sm space-y-2.5">
+                          <div className="text-xs font-semibold text-[#102349]">
                             Дополнительные экраны аналитики
                           </div>
-                          <p className="text-[11px] text-[#7B837E]">
+                          <p className="text-[11px] text-[#526985]">
                             Отдельные страницы под филиалы или отделы. +15 000 ₽ / экран.
                           </p>
                           <div className="flex items-center gap-3 pt-1">
                             <button
                               type="button"
                               onClick={() => onSetAddonQty('opt_dash_page', Math.max(0, (addonQuantities.opt_dash_page || 0) - 1))}
-                              className="w-8 h-8 flex items-center justify-center bg-[#FAF9F6] border border-[#222824]/15 rounded-sm"
+                              aria-label="Уменьшить количество дополнительных экранов аналитики"
+                              className="w-8 h-8 flex items-center justify-center bg-[#ffffff] border border-[#102349]/15 rounded-sm"
                             >
                               <Icons.Minus className="w-3.5 h-3.5" />
                             </button>
@@ -3468,7 +3489,8 @@
                             <button
                               type="button"
                               onClick={() => onSetAddonQty('opt_dash_page', Math.min(10, (addonQuantities.opt_dash_page || 0) + 1))}
-                              className="w-8 h-8 flex items-center justify-center bg-[#FAF9F6] border border-[#222824]/15 rounded-sm"
+                              aria-label="Увеличить количество дополнительных экранов аналитики"
+                              className="w-8 h-8 flex items-center justify-center bg-[#ffffff] border border-[#102349]/15 rounded-sm"
                             >
                               <Icons.Plus className="w-3.5 h-3.5" />
                             </button>
@@ -3477,8 +3499,8 @@
                       )}
                     </div>
 
-                    <div className="pt-3 border-t border-[#222824]/10 space-y-2.5">
-                      <div className="text-xs font-semibold text-[#222824]">
+                    <div className="pt-3 border-t border-[#102349]/10 space-y-2.5">
+                      <div className="text-xs font-semibold text-[#102349]">
                         Что уже есть в вашей компании? (учтём без оплаты — 0 ₽)
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -3493,13 +3515,14 @@
                               key={item.id}
                               type="button"
                               onClick={() => onSetModuleStatus(item.id, isEx ? 'inactive' : 'existing')}
+                              aria-pressed={isEx}
                               className={`px-3 py-1.5 text-xs rounded-sm border transition-colors flex items-center gap-1.5 ${
                                 isEx
-                                  ? 'bg-[#B8C7BF] border-[#8FA499] text-[#222824] font-semibold'
-                                  : 'bg-[#F3F0EA]/60 border-[#222824]/15 text-[#7B837E] hover:text-[#222824]'
+                                  ? 'bg-[#cce9e3] border-[#75b5a8] text-[#102349] font-semibold'
+                                  : 'bg-[#edf4fa]/60 border-[#102349]/15 text-[#526985] hover:text-[#102349]'
                               }`}
                             >
-                              {isEx && <Icons.Check className="w-3.5 h-3.5 text-[#123F38]" />}
+                              {isEx && <Icons.Check className="w-3.5 h-3.5 text-[#07566a]" />}
                               {item.label}
                             </button>
                           );
@@ -3507,8 +3530,8 @@
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#222824]/10 space-y-2.5">
-                      <div className="text-xs font-semibold text-[#222824]">
+                    <div className="pt-3 border-t border-[#102349]/10 space-y-2.5">
+                      <div className="text-xs font-semibold text-[#102349]">
                         Нужно ли ежемесячное сопровождение после запуска? (опционально)
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3519,10 +3542,11 @@
                               key={plan.id}
                               type="button"
                               onClick={() => onToggleSupport(plan.id)}
+                              aria-pressed={active}
                               className={`text-left p-3.5 rounded-sm border transition-colors ${
                                 active
-                                  ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
-                                  : 'bg-[#F3F0EA]/60 text-[#222824] border-[#222824]/12 hover:border-[#123F38]'
+                                  ? 'bg-[#07566a] text-[#ffffff] border-[#07566a]'
+                                  : 'bg-[#edf4fa]/60 text-[#102349] border-[#102349]/12 hover:border-[#07566a]'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
@@ -3533,7 +3557,7 @@
                               </div>
                               <p
                                 className={`text-[11px] mt-1 leading-snug ${
-                                  active ? 'text-[#FAF9F6]/75' : 'text-[#7B837E]'
+                                  active ? 'text-[#ffffff]/75' : 'text-[#526985]'
                                 }`}
                               >
                                 {plan.descRu}
@@ -3546,23 +3570,23 @@
                   </section>
                 )}
 
-                <section className="bg-[#FAF9F6]/75 border border-[#222824]/12 rounded-sm p-5 space-y-4">
+                <section className="bg-[#ffffff]/75 border border-[#102349]/12 rounded-sm p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Icons.Layers className="w-4 h-4 text-[#123F38]" />
-                      <h3 className="text-sm font-semibold text-[#222824]">
+                      <Icons.Layers className="w-4 h-4 text-[#07566a]" />
+                      <h3 className="text-sm font-semibold text-[#102349]">
                         Архитектура вашего решения
                       </h3>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#7B837E]">
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#526985]">
                       <span className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-sm bg-[#123F38]" /> В проекте
+                        <span className="w-2.5 h-2.5 rounded-sm bg-[#07566a]" /> В проекте
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-sm bg-[#B8C7BF]" /> Уже имеется (0 ₽)
+                        <span className="w-2.5 h-2.5 rounded-sm bg-[#cce9e3]" /> Уже имеется (0 ₽)
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-sm border border-[#ED8A40] bg-[#FAF9F6]" /> Рекомендуем
+                        <span className="w-2.5 h-2.5 rounded-sm border border-[#0799a5] bg-[#ffffff]" /> Рекомендуем
                       </span>
                     </div>
                   </div>
@@ -3572,44 +3596,45 @@
                   />
                 </section>
 
-                <section className="border border-[#222824]/15 rounded-sm bg-[#FAF9F6]">
+                <section className="border border-[#102349]/15 rounded-sm bg-[#ffffff]">
                   <button
                     type="button"
                     onClick={() => setShowAdvanced((v) => !v)}
-                    className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#F3F0EA]/60 transition-colors"
+                    aria-expanded={showAdvanced}
+                    className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#edf4fa]/60 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <Icons.Settings2 className="w-4 h-4 text-[#ED8A40]" />
+                      <Icons.Settings2 className="w-4 h-4 text-[#0799a5]" />
                       <div>
-                        <div className="text-sm font-semibold text-[#222824]">
+                        <div className="text-sm font-semibold text-[#102349]">
                           Расширенная настройка (все 12 модулей и дополнительные опции)
                         </div>
-                        <div className="text-xs text-[#7B837E]">
+                        <div className="text-xs text-[#526985]">
                           Для финансового директора и детального управления составом проекта
                         </div>
                       </div>
                     </div>
                     {showAdvanced ? (
-                      <Icons.ChevronUp className="w-5 h-5 text-[#7B837E]" />
+                      <Icons.ChevronUp className="w-5 h-5 text-[#526985]" />
                     ) : (
-                      <Icons.ChevronDown className="w-5 h-5 text-[#7B837E]" />
+                      <Icons.ChevronDown className="w-5 h-5 text-[#526985]" />
                     )}
                   </button>
 
                   {showAdvanced && (
-                    <div className="px-6 pb-6 pt-2 border-t border-[#222824]/10 space-y-8">
+                    <div className="px-6 pb-6 pt-2 border-t border-[#102349]/10 space-y-8">
                       {STAGES.map((stage) => {
                         const mods = CORE_MODULES.filter((m) => m.stageId === stage.id);
                         return (
                           <div key={stage.id} id={`adv-stage-${stage.id}`} className="scroll-mt-24 space-y-3">
-                            <div className="flex items-baseline gap-2.5 border-b border-[#222824]/10 pb-1.5">
-                              <span className="text-base font-bold text-[#ED8A40] tabular-nums">
+                            <div className="flex items-baseline gap-2.5 border-b border-[#102349]/10 pb-1.5">
+                              <span className="text-base font-bold text-[#0799a5] tabular-nums">
                                 {stage.number}
                               </span>
-                              <span className="text-xs font-bold uppercase tracking-wider text-[#222824]">
+                              <span className="text-xs font-bold uppercase tracking-wider text-[#102349]">
                                 {stage.titleRu}
                               </span>
-                              <span className="text-[11px] uppercase tracking-wider text-[#7B837E]">
+                              <span className="text-[11px] uppercase tracking-wider text-[#526985]">
                                 {stage.name}
                               </span>
                             </div>
@@ -3625,14 +3650,14 @@
                                 return (
                                   <div
                                     key={mod.id}
-                                    className={`p-4 rounded-sm border flex flex-col justify-between transition-all ${
+                                    className={`build-module p-4 rounded-sm border flex flex-col justify-between transition-all ${
                                       isSel
-                                        ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
+                                        ? 'bg-[#e8f5f5] text-[#102349] border-[#008a84]'
                                         : isEx
-                                        ? 'bg-[#B8C7BF]/45 text-[#222824] border-[#8FA499]'
+                                        ? 'bg-[#cce9e3]/45 text-[#102349] border-[#75b5a8]'
                                         : isRec
-                                        ? 'bg-[#FAF9F6] text-[#222824] border-[#ED8A40]'
-                                        : 'bg-[#F3F0EA]/45 text-[#222824] border-[#222824]/12'
+                                        ? 'bg-[#ffffff] text-[#102349] border-[#0799a5]'
+                                        : 'bg-[#edf4fa]/45 text-[#102349] border-[#102349]/12'
                                     }`}
                                   >
                                     <div>
@@ -3640,7 +3665,7 @@
                                         <div>
                                           <div
                                             className={`text-[10px] font-semibold uppercase tracking-wider ${
-                                              isSel ? 'text-[#ED8A40]' : 'text-[#7B837E]'
+                                              isSel ? 'text-[#076b78]' : 'text-[#526985]'
                                             }`}
                                           >
                                             {mod.nameEn}
@@ -3654,21 +3679,21 @@
 
                                       <p
                                         className={`text-xs leading-relaxed mb-2 ${
-                                          isSel ? 'text-[#FAF9F6]/80' : 'text-[#7B837E]'
+                                          isSel ? 'text-[#304667]' : 'text-[#526985]'
                                         }`}
                                       >
                                         {mod.shortDescRu}
                                       </p>
                                       <div
                                         className={`text-[11px] mb-2 ${
-                                          isSel ? 'text-[#FAF9F6]/65' : 'text-[#7B837E]'
+                                          isSel ? 'text-[#526985]' : 'text-[#526985]'
                                         }`}
                                       >
                                         {mod.baseScopeRu}
                                       </div>
 
                                       {isRec && reason && (
-                                        <div className="mb-2.5 p-2 bg-[#ED8A40]/12 border-l-2 border-[#ED8A40] text-[11px] text-[#222824]">
+                                        <div className="mb-2.5 p-2 bg-[#0799a5]/12 border-l-2 border-[#0799a5] text-[11px] text-[#102349]">
                                           {reason}
                                         </div>
                                       )}
@@ -3676,7 +3701,7 @@
 
                                     <div
                                       className={`pt-3 mt-1 border-t flex items-center justify-between gap-2 ${
-                                        isSel ? 'border-[#FAF9F6]/15' : 'border-[#222824]/10'
+                                        isSel ? 'border-[#008a84]/20' : 'border-[#102349]/10'
                                       }`}
                                     >
                                       <div>
@@ -3685,7 +3710,7 @@
                                         </div>
                                         <div
                                           className={`text-[11px] tabular-nums ${
-                                            isSel ? 'text-[#FAF9F6]/70' : 'text-[#7B837E]'
+                                            isSel ? 'text-[#526985]' : 'text-[#526985]'
                                           }`}
                                         >
                                           {mod.minWeeks}–{mod.maxWeeks} нед.
@@ -3695,30 +3720,32 @@
                                       <div className="flex items-center gap-1.5">
                                         <button
                                           type="button"
+                                          aria-pressed={isSel}
                                           onClick={() =>
                                             onSetModuleStatus(mod.id, isSel ? 'inactive' : 'selected')
                                           }
                                           className={`px-3 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
                                             isSel
-                                              ? 'bg-[#FAF9F6] text-[#123F38]'
+                                              ? 'bg-[#07566a] text-[#ffffff]'
                                               : isRec
-                                              ? 'bg-[#ED8A40] text-[#FAF9F6]'
-                                              : 'bg-[#123F38] text-[#FAF9F6]'
+                                              ? 'bg-[#0799a5] text-[#ffffff]'
+                                              : 'bg-[#07566a] text-[#ffffff]'
                                           }`}
                                         >
                                           {isSel ? 'Убрать' : 'Выбрать'}
                                         </button>
                                         <button
                                           type="button"
+                                          aria-pressed={isEx}
                                           onClick={() =>
                                             onSetModuleStatus(mod.id, isEx ? 'inactive' : 'existing')
                                           }
                                           className={`px-2.5 py-1.5 text-xs font-medium rounded-sm border transition-colors ${
                                             isEx
-                                              ? 'bg-[#222824] text-[#FAF9F6] border-[#222824]'
+                                              ? 'bg-[#102349] text-[#ffffff] border-[#102349]'
                                               : isSel
-                                              ? 'border-[#FAF9F6]/30 text-[#FAF9F6]/85'
-                                              : 'bg-[#FAF9F6] text-[#222824] border-[#222824]/15'
+                                              ? 'bg-[#ffffff] border-[#75b5a8] text-[#07566a]'
+                                              : 'bg-[#ffffff] text-[#102349] border-[#102349]/15'
                                           }`}
                                         >
                                           Уже есть
@@ -3734,25 +3761,25 @@
                       })}
 
                       {summary.activeAddons.length > 0 && (
-                        <div className="pt-4 border-t border-[#222824]/12 space-y-3">
+                        <div className="pt-4 border-t border-[#102349]/12 space-y-3">
                           <div className="flex items-center justify-between">
-                            <h4 className="text-sm font-semibold text-[#222824]">
+                            <h4 className="text-sm font-semibold text-[#102349]">
                               Дополнительные работы и опции (без скидки)
                             </h4>
-                            <span className="text-xs font-semibold text-[#123F38] tabular-nums">
+                            <span className="text-xs font-semibold text-[#07566a] tabular-nums">
                               {formatRub(summary.addonsTotal)}
                             </span>
                           </div>
 
-                          <div className="divide-y divide-[#222824]/10">
+                          <div className="divide-y divide-[#102349]/10">
                             {summary.activeAddons.map((opt) => (
                               <div
                                 key={opt.id}
                                 className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                               >
                                 <div>
-                                  <div className="text-xs font-medium text-[#222824]">{opt.nameRu}</div>
-                                  <div className="text-[11px] text-[#7B837E] tabular-nums">
+                                  <div className="text-xs font-medium text-[#102349]">{opt.nameRu}</div>
+                                  <div className="text-[11px] text-[#526985] tabular-nums">
                                     {opt.isFromPrice ? 'от ' : ''}
                                     {formatRub(opt.unitPrice)}
                                   </div>
@@ -3762,10 +3789,11 @@
                                   <button
                                     type="button"
                                     onClick={() => onSetAddonQty(opt.id, opt.qty > 0 ? 0 : 1)}
+                                      aria-pressed={opt.qty > 0}
                                     className={`px-3 py-1 text-xs font-semibold rounded-sm border self-start sm:self-auto ${
                                       opt.qty > 0
-                                        ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38]'
-                                        : 'bg-[#F3F0EA] text-[#222824] border-[#222824]/15'
+                                        ? 'bg-[#07566a] text-[#ffffff] border-[#07566a]'
+                                        : 'bg-[#edf4fa] text-[#102349] border-[#102349]/15'
                                     }`}
                                   >
                                     {opt.qty > 0 ? 'Добавлено' : 'Добавить'}
@@ -3776,7 +3804,8 @@
                                       type="button"
                                       disabled={opt.qty === 0}
                                       onClick={() => onSetAddonQty(opt.id, Math.max(0, opt.qty - 1))}
-                                      className="w-7 h-7 flex items-center justify-center bg-[#F3F0EA] border border-[#222824]/15 rounded-sm disabled:opacity-40"
+                                      aria-label={`Уменьшить: ${opt.nameRu}`}
+                                      className="w-7 h-7 flex items-center justify-center bg-[#edf4fa] border border-[#102349]/15 rounded-sm disabled:opacity-40"
                                     >
                                       <Icons.Minus className="w-3 h-3" />
                                     </button>
@@ -3787,7 +3816,8 @@
                                       type="button"
                                       disabled={opt.qty >= opt.maxQty}
                                       onClick={() => onSetAddonQty(opt.id, Math.min(opt.maxQty, opt.qty + 1))}
-                                      className="w-7 h-7 flex items-center justify-center bg-[#F3F0EA] border border-[#222824]/15 rounded-sm disabled:opacity-40"
+                                      aria-label={`Увеличить: ${opt.nameRu}`}
+                                      className="w-7 h-7 flex items-center justify-center bg-[#edf4fa] border border-[#102349]/15 rounded-sm disabled:opacity-40"
                                     >
                                       <Icons.Plus className="w-3 h-3" />
                                     </button>
@@ -3805,15 +3835,15 @@
 
               <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
                 {riskWarnings.length > 0 && (
-                  <div className="bg-[#FAF9F6] border border-[#ED8A40] rounded-sm p-4 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B45916]">
-                      <Icons.AlertTriangle className="w-4 h-4 text-[#ED8A40]" />
+                  <div className="bg-[#ffffff] border border-[#0799a5] rounded-sm p-4 space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#076b78]">
+                      <Icons.AlertTriangle className="w-4 h-4 text-[#0799a5]" />
                       Рекомендации по составу ({riskWarnings.length})
                     </div>
                     {riskWarnings.map((w) => (
                       <div
                         key={w.id}
-                        className="text-xs text-[#222824] space-y-2 pt-2 border-t border-[#ED8A40]/20 first:border-t-0 first:pt-0"
+                        className="text-xs text-[#102349] space-y-2 pt-2 border-t border-[#0799a5]/20 first:border-t-0 first:pt-0"
                       >
                         <p className="leading-relaxed">{w.message}</p>
                         {w.type === 'dependency' && (
@@ -3821,14 +3851,14 @@
                             <button
                               type="button"
                               onClick={() => onSetModuleStatus(w.recommendedId, 'selected')}
-                              className="px-2.5 py-1 bg-[#123F38] text-[#FAF9F6] rounded-sm font-medium"
+                              className="px-2.5 py-1 bg-[#07566a] text-[#ffffff] rounded-sm font-medium"
                             >
                               + Добавить
                             </button>
                             <button
                               type="button"
                               onClick={() => onSetModuleStatus(w.recommendedId, 'existing')}
-                              className="px-2.5 py-1 bg-[#B8C7BF]/70 text-[#222824] rounded-sm font-medium"
+                              className="px-2.5 py-1 bg-[#cce9e3]/70 text-[#102349] rounded-sm font-medium"
                             >
                               Уже имеется
                             </button>
@@ -3838,7 +3868,7 @@
                           <button
                             type="button"
                             onClick={() => onSetModuleStatus(w.removeId, 'inactive')}
-                            className="px-2.5 py-1 bg-[#F3F0EA] border border-[#222824]/20 text-[#222824] rounded-sm font-medium"
+                            className="px-2.5 py-1 bg-[#edf4fa] border border-[#102349]/20 text-[#102349] rounded-sm font-medium"
                           >
                             Убрать дублирующийся модуль
                           </button>
@@ -3848,41 +3878,43 @@
                   </div>
                 )}
 
-                <div className="bg-[#FAF9F6] border border-[#222824]/15 rounded-sm p-6 space-y-5">
+                <div className="build-summary bg-[#ffffff] border border-[#102349]/15 rounded-sm p-6 space-y-5">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#7B837E]">
-                      Предварительная оценка
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#526985]">
+                      Ваше решение · предварительная оценка
                     </div>
                     <div className="mt-2 flex items-baseline justify-between gap-2">
-                      <span className="text-3xl font-bold text-[#123F38] tabular-nums">
+                      <span className="text-3xl font-bold text-[#07566a] tabular-nums">
                         {summary.hasFromPrice ? 'от ' : ''}
                         {formatRub(summary.oneTimeTotal)}
                       </span>
                       {summary.discountRate > 0 && (
-                        <span className="px-2 py-0.5 text-xs font-bold bg-[#ED8A40]/15 text-[#B45916] rounded-sm tabular-nums">
+                        <span className="px-2 py-0.5 text-xs font-bold bg-[#0799a5]/15 text-[#076b78] rounded-sm tabular-nums">
                           −{Math.round(summary.discountRate * 100)}%
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-[#7B837E] mt-1 flex items-center gap-1.5">
-                      <Icons.Clock className="w-3.5 h-3.5 text-[#ED8A40]" />
+                    <div className="text-xs text-[#526985] mt-1 flex items-center gap-1.5">
+                      <Icons.Clock className="w-3.5 h-3.5 text-[#0799a5]" />
                       Срок реализации:{' '}
-                      <strong className="text-[#222824] tabular-nums">
+                      <strong className="text-[#102349] tabular-nums">
                         {summary.selectedCount > 0 ? `${summary.minWeeks}–${summary.maxWeeks} нед.` : '—'}
                       </strong>
                     </div>
                   </div>
 
-                  {summary.monthlyTotal > 0 && (
-                    <div className="p-3 bg-[#F3F0EA] rounded-sm flex items-center justify-between text-xs">
-                      <span className="text-[#7B837E]">Сопровождение</span>
-                      <span className="font-bold text-[#222824] tabular-nums">
-                        от {formatRub(summary.monthlyTotal)} / мес.
-                      </span>
-                    </div>
-                  )}
+                  <div className="border-t border-[#102349]/10 pt-4 space-y-2 text-xs text-[#304667]">
+                    <div className="build-summary-row"><span>Модули ({summary.selectedCount})</span><span>{formatRub(summary.modulesRaw)}</span></div>
+                    <div className="build-summary-row"><span>Пакетная скидка ({Math.round(summary.discountRate * 100)}%)</span><span>{summary.discountAmount > 0 ? '−' : ''}{formatRub(summary.discountAmount)}</span></div>
+                    <div className="build-summary-row"><span>Дополнительные работы</span><span>{summary.hasFromPrice ? 'от ' : ''}{formatRub(summary.addonsTotal)}</span></div>
+                    <div className="build-summary-row pt-2 border-t border-[#102349]/10 font-semibold text-[#102349]"><span>Разовая стоимость</span><span>{summary.hasFromPrice ? 'от ' : ''}{formatRub(summary.oneTimeTotal)}</span></div>
+                  </div>
+                  <div className="p-3 bg-[#edf4fa] rounded-lg space-y-2 text-xs">
+                    <div className="build-summary-row font-semibold text-[#102349]"><span>Ежемесячное сопровождение</span><span>{summary.monthlyTotal > 0 ? 'от ' : ''}{formatRub(summary.monthlyTotal)} / мес.</span></div>
+                    {summary.chosenSupport.map((plan) => <div className="build-summary-row text-[#526985]" key={plan.id}><span>{plan.nameRu}</span><span>от {formatRub(plan.monthlyPrice)} / мес.</span></div>)}
+                  </div>
 
-                  <div className="text-[11px] px-3 py-2 bg-[#F3F0EA]/80 text-[#7B837E] rounded-sm">
+                  <div className="text-[11px] px-3 py-2 bg-[#edf4fa]/80 text-[#526985] rounded-sm">
                     {getNextDiscountHint(summary.selectedCount)}
                   </div>
 
@@ -3890,7 +3922,8 @@
                     <button
                       type="button"
                       onClick={() => setShowDetailedEstimate((v) => !v)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123F38] hover:text-[#ED8A40]"
+                      aria-expanded={showDetailedEstimate}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07566a] hover:text-[#0799a5]"
                     >
                       <span>Подробная смета</span>
                       {showDetailedEstimate ? (
@@ -3901,23 +3934,23 @@
                     </button>
 
                     {showDetailedEstimate && (
-                      <div className="mt-3 pt-3 border-t border-[#222824]/10 space-y-2 text-xs">
+                      <div className="mt-3 pt-3 border-t border-[#102349]/10 space-y-2 text-xs">
                         {summary.selectedModules.map((m) => (
                           <div key={m.id} className="flex justify-between gap-2">
-                            <span className="text-[#222824] truncate">{m.nameRu}</span>
-                            <span className="text-[#7B837E] tabular-nums shrink-0">
+                            <span className="text-[#102349] truncate">{m.nameRu}</span>
+                            <span className="text-[#526985] tabular-nums shrink-0">
                               {formatRub(m.price)}
                             </span>
                           </div>
                         ))}
                         {summary.discountAmount > 0 && (
-                          <div className="flex justify-between text-[#123F38] font-medium pt-1">
+                          <div className="flex justify-between text-[#07566a] font-medium pt-1">
                             <span>Пакетная скидка ({Math.round(summary.discountRate * 100)}%)</span>
                             <span className="tabular-nums">−{formatRub(summary.discountAmount)}</span>
                           </div>
                         )}
                         {summary.chosenAddons.map((a) => (
-                          <div key={a.id} className="flex justify-between gap-2 text-[#7B837E]">
+                          <div key={a.id} className="flex justify-between gap-2 text-[#526985]">
                             <span className="truncate">
                               {a.nameRu} ({a.qty})
                             </span>
@@ -3935,22 +3968,22 @@
                     <button
                       type="button"
                       onClick={onGoToProposal}
-                      className="w-full py-3.5 px-4 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-sm font-semibold rounded-sm transition-colors flex items-center justify-center gap-2"
+                      className="w-full py-3.5 px-4 bg-[#07566a] hover:bg-[#043f50] text-[#ffffff] text-sm font-semibold rounded-sm transition-colors flex items-center justify-center gap-2"
                     >
-                      <Icons.FileText className="w-4 h-4 text-[#ED8A40]" />
+                      <Icons.FileText className="w-4 h-4 text-[#0799a5]" />
                       Получить коммерческое предложение
                     </button>
                     <button
                       type="button"
                       onClick={onOpenImpact}
-                      className="w-full py-2 text-xs font-medium text-[#7B837E] hover:text-[#123F38] flex items-center justify-center gap-1.5"
+                      className="w-full py-2 text-xs font-medium text-[#526985] hover:text-[#07566a] flex items-center justify-center gap-1.5"
                     >
                       <Icons.Calculator className="w-3.5 h-3.5" />
                       Оценить потенциальный эффект автоматизации
                     </button>
                   </div>
 
-                  <div className="pt-3 border-t border-[#222824]/10 text-[11px] text-[#7B837E] space-y-1">
+                  <div className="pt-3 border-t border-[#102349]/10 text-[11px] text-[#526985] space-y-1">
                     <p>• Налоговые условия уточняются в финальном КП.</p>
                     <p>• Сторонние лицензии и облако рассчитываются отдельно.</p>
                   </div>
@@ -7142,7 +7175,7 @@
       ];
 
       return (
-        <div className={`min-h-screen bg-[#F3F0EA] text-[#222824] selection:bg-[#123F38] selection:text-[#FAF9F6] ${activeView === 'discover' ? 'home-active' : ''}`}>
+        <div className={`min-h-screen bg-[#F3F0EA] text-[#222824] selection:bg-[#123F38] selection:text-[#FAF9F6] ${activeView === 'discover' ? 'home-active' : activeView === 'build' ? 'build-active' : ''}`}>
           <header className="sticky top-0 z-40 bg-[#F3F0EA]/95 backdrop-blur-md border-b border-[#222824]/10 no-print">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
               <button
