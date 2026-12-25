@@ -49,7 +49,7 @@
     .home-preset { border-radius: 16px; }
     .home-hero-art { position: relative; isolation: isolate; }
     .home-hero-art::before { content: ''; position: absolute; inset: 12% 8% 5%; z-index: -1; background: radial-gradient(ellipse, rgba(44,168,210,.14), transparent 70%); }
-    .home-hero-art::after { content: ''; position: absolute; z-index: -1; left: 12%; right: 12%; bottom: 3%; height: 14%; background: radial-gradient(ellipse, rgba(51,76,94,.20) 0%, rgba(69,112,132,.10) 38%, transparent 72%); filter: blur(10px); pointer-events: none; }
+    .home-hero-art::after { content: ''; position: absolute; z-index: -1; left: 8%; right: 8%; bottom: -8%; height: 16%; background: radial-gradient(ellipse, rgba(43,69,87,.30) 0%, rgba(72,111,130,.16) 40%, transparent 72%); filter: blur(10px); pointer-events: none; }
     .home-stage { position: relative; min-width: 0; transition: color .2s, background .2s; }
     .home-stage:not(:last-child)::after { content: '→'; position: absolute; z-index: 1; top: 21px; right: -6px; transform: translateX(50%); color: #8392a5; font-size: 20px; line-height: 1; font-weight: 400; pointer-events: none; }
     .home-stage:focus-visible, .home-active button:focus-visible { outline: 3px solid #11a6bd; outline-offset: 3px; }
@@ -57,7 +57,10 @@
       .home-stage { font-size: 12px; overflow-wrap: anywhere; }
       .home-stage:not(:last-child)::after { right: -2px; font-size: 16px; }
       .home-stage:nth-child(3)::after { display: none; }
-      .home-hero-art::after { left: 8%; right: 8%; filter: blur(7px); }
+      .home-hero-art::after { left: 4%; right: 4%; filter: blur(7px); }
+      .home-hero .home-hero-actions { display: grid; grid-template-columns: 1.08fr 1fr; gap: 8px; }
+      .home-hero-actions button { min-width: 0; padding: 14px 6px; gap: 5px; font-size: clamp(10px, 3.1vw, 12px); white-space: nowrap; }
+      .home-hero-actions button svg { flex-shrink: 0; }
     }
     @media (min-width: 1024px) {
       .home-active main { padding-top: 12px; }
@@ -2947,7 +2950,7 @@
                   Финансовое управление, аналитика и автоматизация для обоснованных решений в бизнесе.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="home-hero-actions flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
                     onClick={scrollToTasks}
