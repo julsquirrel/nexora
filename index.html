@@ -92,7 +92,13 @@
       .build-architecture > div { min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .build-architecture [data-module-status], .build-architecture [data-module-status] span:last-child { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
     }
+    @media (max-width: 360px) {
+      .home-active .home-logo, .build-active .home-logo { flex-shrink: 1; min-width: 0; }
+      .home-active .home-brand-caption, .build-active .home-brand-caption { overflow-wrap: anywhere; }
+    }
     .home-preset { border-radius: 16px; }
+    .home-task-text { color: #07566A; color: color-mix(in srgb, #0799A5 78%, #102349); font-weight: 600; }
+    .home-task-text.is-selected { color: #DDF4F3; color: color-mix(in srgb, #0799A5 85%, #DDF4F3); }
     .home-task-icon { width: 82px; height: 82px; flex: none; background-image: url('assets/task-icons-atlas.png'); background-size: 400% 200%; background-repeat: no-repeat; pointer-events: none; }
     .home-hero-art { position: relative; isolation: isolate; }
     .home-hero-art::before { content: ''; position: absolute; inset: 12% 8% 5%; z-index: -1; background: radial-gradient(ellipse, rgba(67,143,206,.14), transparent 70%); }
@@ -2882,7 +2888,7 @@
       };
       const cfg = map[status] || map.inactive;
       return (
-        <span className={`inline-flex items-center px-2 py-0.5 text-[11px] font-semibold border rounded-sm ${cfg.cls}`}>
+        <span className={`inline-flex shrink-0 whitespace-nowrap items-center px-2 py-0.5 text-[11px] font-semibold border rounded-sm ${cfg.cls}`}>
           {cfg.label}
         </span>
       );
@@ -3094,9 +3100,7 @@
                           </div>
                           <h3 className="text-lg font-semibold leading-snug">{preset.nameRu}</h3>
                           <p
-                            className={`text-sm mt-2 leading-relaxed ${
-                              isSelected ? 'text-[#DDF4F3]' : 'text-[#07566A]'
-                            }`}
+                            className={`home-task-text text-sm mt-2 leading-relaxed ${isSelected ? 'is-selected' : ''}`}
                           >
                             {preset.taskRu}
                           </p>
