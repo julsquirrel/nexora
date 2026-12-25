@@ -52,6 +52,15 @@
     .home-stage { min-width: 0; transition: color .2s, background .2s; }
     .home-stage:focus-visible, .home-active button:focus-visible { outline: 3px solid #11a6bd; outline-offset: 3px; }
     @media (max-width: 639px) { .home-stage { font-size: 12px; overflow-wrap: anywhere; } }
+    @media (min-width: 1024px) {
+      .home-active main { padding-top: 12px; }
+      .home-active .home-hero { padding-top: 0; }
+      .home-active .home-hero-art img { height: min(52vh, 440px); width: auto; max-width: 100%; object-fit: contain; }
+      .home-active .home-stage-strip { margin-top: 0; padding-top: 10px; padding-bottom: 10px; }
+      .home-active .home-logo { display: flex; align-items: center; gap: 16px; }
+      .home-active .home-brand { font-size: 28px; font-weight: 800; letter-spacing: -.035em; }
+      .home-active .home-brand-caption { border-left: 1px solid #aeb9c9; padding-left: 16px; margin-top: 0; font-size: 13px; letter-spacing: 0; text-transform: none; color: #243858; }
+    }
     @media print {
       @page {
         size: A4 portrait;
@@ -2865,6 +2874,17 @@
     // 5. ЭТАП 01 — DISCOVER
     // ============================================================================
 
+    function HomeStageIcon({ index }) {
+      const shapes = [
+        <><path d="M7 37 32 49 57 37 32 25Z" fill="#8de3e5" /><path d="M7 25 32 37 57 25 32 13Z" fill="#c4e5ff" /><path d="M7 37 32 49 57 37M7 25 32 37 57 25 32 13Z" /></>,
+        <><ellipse cx="32" cy="15" rx="19" ry="7" fill="#d9f1ff" /><path d="M13 15v27c0 4 8.5 7 19 7s19-3 19-7V15M13 28c0 4 8.5 7 19 7s19-3 19-7M13 15c0 4 8.5 7 19 7s19-3 19-7" /></>,
+        <><path d="m27 7 10 0 2 6 5 2 6-3 7 7-3 6 2 5 6 2v9l-6 2-2 5 3 6-7 7-6-3-5 2-2 5H27l-2-5-5-2-6 3-7-7 3-6-2-5-5-2v-9l5-2 2-5-3-6 7-7 6 3 5-2Z" transform="translate(0,-3) scale(.98)" fill="#e6f5ff" /><circle cx="32" cy="32" r="10" fill="#b8e9ed" /></>,
+        <><circle cx="27" cy="27" r="18" fill="#d6f6f4" /><path d="m40 40 15 15" /><circle cx="27" cy="27" r="18" /></>,
+        <><path d="M14 54h38v-6H14zM18 47h30c-2-6-1-11-1-17 0-10-6-18-16-21l-1 6-7 5-7 4 2 9 8-2 4-4c-1 9-8 13-12 20Z" fill="#d9f1ff" /><path d="M31 19h.1" strokeWidth="4" /></>
+      ];
+      return <svg aria-hidden="true" focusable="false" viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="#1b477d" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round">{shapes[index]}</svg>;
+    }
+
     function DiscoverView({
       selectedTaskIds,
       onToggleTask,
@@ -2903,7 +2923,7 @@
 
       return (
         <div className="home-discover space-y-14 sm:space-y-20">
-          <section className="pt-3 sm:pt-8">
+          <section className="home-hero pt-3 sm:pt-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-2 items-center">
               <div className="lg:col-span-5 space-y-7 relative z-10">
                 <div className="space-y-5">
@@ -2946,17 +2966,17 @@
               </div>
 
               <div className="lg:col-span-7 home-hero-art">
-                <img src="assets/home-data-to-decisions.png" width="1536" height="1024"
+                <img src="assets/home-data-to-decisions-knight.png" width="1536" height="1024"
                   alt="" aria-hidden="true" className="w-full h-auto max-w-[760px] mx-auto" />
               </div>
             </div>
-            <div className="border-y border-[#dce5ef] py-5 sm:py-7 mt-3 sm:mt-6">
+            <div className="home-stage-strip border-y border-[#dce5ef] py-5 sm:py-7 mt-3 sm:mt-6">
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 sm:gap-3" aria-label="Этапы финансового решения">
                 {['Данные', 'Учёт', 'Автоматизация', 'Аналитика', 'Решения'].map((label, idx) => (
                   <button key={label} type="button" onClick={() => setHoveredStageIdx(idx)}
                     aria-pressed={hoveredStageIdx === idx}
-                    className={`home-stage flex flex-col items-center gap-2 text-center rounded-lg py-2 sm:py-3 font-semibold ${hoveredStageIdx === idx ? 'bg-[#e7f3fa] text-[#07428f]' : 'text-[#314b70] hover:bg-white'}`}>
-                    <span className="text-[10px] tracking-[0.12em] text-[#138da6]">0{idx + 1}</span>
+                    className={`home-stage flex flex-col items-center gap-1 text-center rounded-lg py-2 font-semibold ${hoveredStageIdx === idx ? 'bg-[#e7f3fa] text-[#07428f]' : 'text-[#314b70] hover:bg-white'}`}>
+                    <HomeStageIcon index={idx} />
                     <span>{label}</span>
                   </button>
                 ))}
@@ -7118,7 +7138,7 @@
               <button
                 type="button"
                 onClick={() => navigate('discover')}
-                className="text-left shrink-0"
+                className="home-logo text-left shrink-0"
               >
                 <div className="home-brand text-lg font-bold tracking-[0.18em] text-[#123F38] leading-none">
                   NEXORA
