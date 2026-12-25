@@ -33,6 +33,25 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    /* Визуальное оформление только для главной страницы. */
+    div.home-active { background: #f7f9fc; color: #0b1b3d; }
+    .home-active header { background: rgba(247,249,252,.96); border-color: #dce5ef; }
+    .home-active .home-brand { color: #0a1a3a; }
+    .home-active .home-brand-caption { color: #50627c; }
+    .home-active .home-nav-button { color: #415678; }
+    .home-active .home-nav-button[aria-current="page"] { background: #e4eefc; color: #073c95; }
+    .home-active .home-nav-button span:first-child { color: #147f9b; }
+    .home-active .home-header-action { background: #083e9e; color: white; }
+    .home-active .home-header-action:hover { background: #092e75; }
+    .home-active .home-mobile-summary { background: rgba(247,249,252,.97); border-color: #dce5ef; }
+    .home-active .home-mobile-summary button { background: #083e9e; }
+    .home-active .home-mobile-summary .home-summary-value { color: #0a1a3a; }
+    .home-preset { border-radius: 16px; }
+    .home-hero-art { position: relative; isolation: isolate; }
+    .home-hero-art::before { content: ''; position: absolute; inset: 12% 8% 5%; z-index: -1; background: radial-gradient(ellipse, rgba(44,168,210,.14), transparent 70%); }
+    .home-stage { min-width: 0; transition: color .2s, background .2s; }
+    .home-stage:focus-visible, .home-active button:focus-visible { outline: 3px solid #11a6bd; outline-offset: 3px; }
+    @media (max-width: 639px) { .home-stage { font-size: 12px; overflow-wrap: anywhere; } }
     @media print {
       @page {
         size: A4 portrait;
@@ -2883,75 +2902,87 @@
       };
 
       return (
-        <div className="space-y-24">
-          <section className="pt-4 sm:pt-8 pb-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-              <div className="lg:col-span-5 space-y-7">
-                <div className="space-y-1.5">
-                  <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#ED8A40]">
+        <div className="home-discover space-y-14 sm:space-y-20">
+          <section className="pt-3 sm:pt-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-2 items-center">
+              <div className="lg:col-span-5 space-y-7 relative z-10">
+                <div className="space-y-5">
+                  <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#087e9a]">
                     FINANCE INTELLIGENCE STUDIO
                   </div>
-                  <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight text-[#222824] leading-[1.06]">
-                    От данных к решениям
+                  <h1 className="text-5xl sm:text-6xl lg:text-[72px] font-bold tracking-tight text-[#0b1b3d] leading-[1.05]">
+                    От данных<br className="hidden sm:block" /> к решениям
                   </h1>
+                  <div className="w-14 h-1 bg-[#14b8c4]" />
                 </div>
 
-                <p className="text-base sm:text-lg text-[#7B837E] leading-relaxed max-w-lg">
-                  Объединяем финансовые данные, автоматизируем процессы и создаём интеллектуальные инструменты управления бизнесом.
+                <p className="text-base sm:text-xl text-[#304667] leading-relaxed max-w-lg">
+                  Финансовое управление, аналитика и автоматизация для обоснованных решений в бизнесе.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
                     onClick={scrollToTasks}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-sm font-semibold rounded-sm transition-colors"
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-4 bg-[#0b429e] hover:bg-[#082e75] text-white text-sm font-semibold rounded-lg transition-colors"
                   >
-                    Собрать своё решение
-                    <Icons.ArrowRight className="w-4 h-4 text-[#ED8A40]" />
+                    Подобрать решение
+                    <Icons.ArrowRight className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenDemo('dashboard')}
-                    className="inline-flex items-center gap-2 px-5 py-3.5 bg-transparent hover:bg-[#FAF9F6] text-[#222824] border border-[#222824]/20 text-sm font-medium rounded-sm transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-4 bg-transparent hover:bg-white text-[#0b285b] border border-[#193d73]/50 text-sm font-semibold rounded-lg transition-colors"
                   >
-                    <Icons.PlayCircle className="w-4 h-4 text-[#123F38]" />
-                    Посмотреть возможности
+                    <Icons.PlayCircle className="w-4 h-4 text-[#0b429e]" />
+                    Посмотреть демо
                   </button>
                 </div>
 
-                <div className="pt-6 border-t border-[#222824]/10 flex items-center gap-3 text-xs text-[#7B837E]">
-                  <span className="w-2 h-2 rounded-full bg-[#ED8A40] shrink-0" />
-                  <span>From Data to Decisions • Интерактивное предложение для собственников и CFO</span>
+                <div className="flex items-center gap-2.5 text-xs text-[#526985]">
+                  <span className="w-2 h-2 rounded-full bg-[#16a9b8] shrink-0" />
+                  <span>Решения для собственников и финансовых руководителей</span>
                 </div>
               </div>
 
-              <div className="lg:col-span-7">
-                <HeroArchitecturalSculpture
-                  hoveredStageIdx={hoveredStageIdx}
-                  onHoverStage={setHoveredStageIdx}
-                />
+              <div className="lg:col-span-7 home-hero-art">
+                <img src="assets/home-data-to-decisions.png" width="1536" height="1024"
+                  alt="" aria-hidden="true" className="w-full h-auto max-w-[760px] mx-auto" />
               </div>
+            </div>
+            <div className="border-y border-[#dce5ef] py-5 sm:py-7 mt-3 sm:mt-6">
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 sm:gap-3" aria-label="Этапы финансового решения">
+                {['Данные', 'Учёт', 'Автоматизация', 'Аналитика', 'Решения'].map((label, idx) => (
+                  <button key={label} type="button" onClick={() => setHoveredStageIdx(idx)}
+                    aria-pressed={hoveredStageIdx === idx}
+                    className={`home-stage flex flex-col items-center gap-2 text-center rounded-lg py-2 sm:py-3 font-semibold ${hoveredStageIdx === idx ? 'bg-[#e7f3fa] text-[#07428f]' : 'text-[#314b70] hover:bg-white'}`}>
+                    <span className="text-[10px] tracking-[0.12em] text-[#138da6]">0{idx + 1}</span>
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-center text-xs sm:text-sm text-[#526985] mt-3" aria-live="polite">{STAGES[hoveredStageIdx].outcomeRu}</p>
             </div>
           </section>
 
           <section id="discover-tasks" className="scroll-mt-24 space-y-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end border-t border-[#222824]/12 pt-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
               <div className="lg:col-span-8 space-y-2">
-                <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#ED8A40]">
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#087e9a]">
                   01 DISCOVER • Подбор решения
                 </div>
-                <h2 className="text-2xl sm:text-4xl font-semibold text-[#222824] leading-tight">
-                  Что вы хотите улучшить в финансовом управлении своим бизнесом?
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#0b1b3d] leading-tight">
+                  Какие задачи вы хотите решить?
                 </h2>
               </div>
               <div className="lg:col-span-4 lg:text-right">
-                <p className="text-sm text-[#7B837E]">
+                <p className="text-sm text-[#526985] leading-relaxed">
                   Выберите одну или несколько задач — мы соберём рекомендуемую конфигурацию без дублирования услуг.
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {PRESET_CONFIGS.map((preset) => {
                 const mods = preset.moduleIds.map((id) => CORE_MODULES.find((m) => m.id === id));
                 const raw = mods.reduce((s, m) => s + m.price, 0);
@@ -2963,10 +2994,10 @@
                 return (
                   <div
                     key={preset.id}
-                    className={`rounded-sm border transition-all duration-200 flex flex-col justify-between p-6 ${
+                    className={`home-preset border transition-all duration-200 flex flex-col justify-between p-6 sm:p-7 ${
                       isSelected
-                        ? 'bg-[#123F38] text-[#FAF9F6] border-[#123F38] shadow-md'
-                        : 'bg-[#FAF9F6] text-[#222824] border-[#222824]/12 hover:border-[#123F38]/45'
+                        ? 'bg-[#123d78] text-white border-[#123d78] shadow-md'
+                        : 'bg-white text-[#102349] border-[#dce6f0] hover:border-[#8bb7d2] shadow-sm'
                     }`}
                   >
                     <div className="space-y-4">
@@ -2978,7 +3009,7 @@
                         >
                           <div
                             className={`text-[11px] font-semibold uppercase tracking-[0.14em] mb-1.5 ${
-                              isSelected ? 'text-[#ED8A40]' : 'text-[#7B837E]'
+                              isSelected ? 'text-[#78e0e5]' : 'text-[#138da6]'
                             }`}
                           >
                             {preset.nameEn}
@@ -2986,7 +3017,7 @@
                           <h3 className="text-lg font-semibold leading-snug">{preset.nameRu}</h3>
                           <p
                             className={`text-sm mt-2 leading-relaxed ${
-                              isSelected ? 'text-[#FAF9F6]/85' : 'text-[#222824]/85'
+                              isSelected ? 'text-[#FAF9F6]/85' : 'text-[#314867]'
                             }`}
                           >
                             «{preset.taskRu}»
@@ -2999,8 +3030,8 @@
                           aria-label={isSelected ? 'Снять задачу' : 'Выбрать задачу'}
                           className={`w-6 h-6 rounded-sm border flex items-center justify-center shrink-0 mt-1 transition-colors ${
                             isSelected
-                              ? 'bg-[#ED8A40] border-[#ED8A40] text-[#FAF9F6]'
-                              : 'border-[#222824]/25 hover:border-[#123F38]'
+                              ? 'bg-[#21b8c2] border-[#21b8c2] text-white'
+                              : 'border-[#8da8c4] hover:border-[#0b429e]'
                           }`}
                         >
                           {isSelected && <Icons.Check className="w-4 h-4" />}
@@ -3009,7 +3040,7 @@
 
                       <p
                         className={`text-xs leading-relaxed ${
-                          isSelected ? 'text-[#FAF9F6]/75' : 'text-[#7B837E]'
+                          isSelected ? 'text-[#FAF9F6]/75' : 'text-[#526985]'
                         }`}
                       >
                         {preset.resultRu}
@@ -3022,7 +3053,7 @@
                           className={`inline-flex items-center gap-1 text-xs font-medium transition-colors ${
                             isSelected
                               ? 'text-[#FAF9F6]/80 hover:text-[#FAF9F6]'
-                              : 'text-[#123F38] hover:text-[#ED8A40]'
+                              : 'text-[#0b429e] hover:text-[#087e9a]'
                           }`}
                         >
                           <span>Состав решения ({mods.length})</span>
@@ -3058,7 +3089,7 @@
                           }`}
                         >
                           <span className="line-through mr-1.5">{formatRub(raw)}</span>
-                          <span className="text-[#ED8A40] font-semibold">−{Math.round(rate * 100)}%</span>
+                          <span className={isSelected ? 'text-[#78e0e5] font-semibold' : 'text-[#087e9a] font-semibold'}>−{Math.round(rate * 100)}%</span>
                         </div>
                         <div className="text-xl font-bold tabular-nums">{formatRub(net)}</div>
                       </div>
@@ -3071,7 +3102,7 @@
                           className={`p-2 rounded-sm border transition-colors ${
                             isSelected
                               ? 'border-[#FAF9F6]/25 text-[#FAF9F6] hover:bg-[#FAF9F6]/10'
-                              : 'border-[#222824]/15 text-[#7B837E] hover:text-[#123F38] hover:border-[#123F38]'
+                              : 'border-[#b9cde1] text-[#426182] hover:text-[#0b429e] hover:border-[#0b429e]'
                           }`}
                         >
                           <Icons.PlayCircle className="w-4 h-4" />
@@ -3081,8 +3112,8 @@
                           onClick={() => onApplySelectedTasks([preset.id])}
                           className={`px-3.5 py-2 text-xs font-semibold rounded-sm transition-colors ${
                             isSelected
-                              ? 'bg-[#FAF9F6] text-[#123F38] hover:bg-[#F3F0EA]'
-                              : 'bg-[#F3F0EA] text-[#222824] hover:bg-[#123F38] hover:text-[#FAF9F6]'
+                              ? 'bg-white text-[#0b429e] hover:bg-[#e7f3fa]'
+                              : 'bg-[#eaf3fc] text-[#0b429e] hover:bg-[#0b429e] hover:text-white'
                           }`}
                         >
                           Настроить →
@@ -3095,9 +3126,9 @@
             </div>
 
             {combinedPreview && (
-              <div className="bg-[#123F38] text-[#FAF9F6] rounded-sm p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-lg">
+              <div className="bg-[#123d78] text-[#FAF9F6] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-lg">
                 <div className="space-y-1.5">
-                  <div className="text-xs font-bold uppercase tracking-widest text-[#ED8A40]">
+                  <div className="text-xs font-bold uppercase tracking-widest text-[#78e0e5]">
                     Рекомендуемое решение по выбранным задачам ({selectedTaskIds.length})
                   </div>
                   <div className="text-base sm:text-lg font-semibold">
@@ -3120,7 +3151,7 @@
                   <button
                     type="button"
                     onClick={() => onApplySelectedTasks(selectedTaskIds)}
-                    className="inline-flex items-center gap-2 px-5 py-3 bg-[#ED8A40] hover:bg-[#D97930] text-[#FAF9F6] text-sm font-semibold rounded-sm transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-3 bg-[#14a9bb] hover:bg-[#0c8192] text-white text-sm font-semibold rounded-lg transition-colors"
                   >
                     Настроить решение
                     <Icons.ArrowRight className="w-4 h-4" />
@@ -3130,13 +3161,13 @@
             )}
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-t border-[#222824]/10 text-sm">
-              <div className="text-[#7B837E]">
+              <div className="text-[#526985]">
                 Точно знаете, какие модули нужны вашей компании?
               </div>
               <button
                 type="button"
                 onClick={onOpenManualBuilder}
-                className="inline-flex items-center gap-2 font-semibold text-[#123F38] hover:text-[#ED8A40] transition-colors self-start sm:self-auto"
+                className="inline-flex items-center gap-2 font-semibold text-[#0b429e] hover:text-[#087e9a] transition-colors self-start sm:self-auto"
               >
                 Перейти к самостоятельному выбору из 12 модулей
                 <Icons.ArrowRight className="w-4 h-4" />
@@ -5870,6 +5901,17 @@
     // 8. КАЛЬКУЛЯТОР ЭКОНОМИЧЕСКОГО ЭФФЕКТА
     // ============================================================================
 
+    function calculateProposalRoi(impact, summary) {
+      const savedHours =
+        clampNumber(impact.employees, 1, 50, 3) *
+        clampNumber(impact.hoursPerMonth, 1, 160, 40) *
+        (clampNumber(impact.automationPercent, 10, 90, 60) / 100);
+      const grossMonthly = savedHours * clampNumber(impact.hourlyRate, 100, 15000, 1200);
+      const netMonthly = grossMonthly - summary.monthlyTotal;
+      const payback = netMonthly > 0 && summary.oneTimeTotal > 0 ? summary.oneTimeTotal / netMonthly : null;
+      return { savedHours, grossMonthly, netMonthly, payback };
+    }
+
     function ImpactCalculatorView({
       impact,
       setImpact,
@@ -5878,6 +5920,8 @@
       setProposalMeta,
       onNavigateProposal,
     }) {
+      const [numericDrafts, setNumericDrafts] = useState({});
+      const [inputNotice, setInputNotice] = useState('');
       const employees = clampNumber(impact.employees, 1, 50, 3);
       const hoursPerMonth = clampNumber(impact.hoursPerMonth, 1, 160, 40);
       const hourlyRate = clampNumber(impact.hourlyRate, 100, 15000, 1200);
@@ -5894,18 +5938,22 @@
       const isPaybackAchievable = netMonthlyEffect > 0 && implCost > 0;
       const paybackMonths = isPaybackAchievable ? implCost / netMonthlyEffect : null;
 
-      const handleNumChange = (field, rawVal, min, max) => {
-        if (rawVal === '') {
-          setImpact((p) => ({ ...p, [field]: '' }));
-          return;
-        }
-        const parsed = Number(rawVal);
-        if (Number.isNaN(parsed)) return;
-        setImpact((p) => ({ ...p, [field]: Math.max(min, Math.min(max, parsed)) }));
+      const proposalRoi = calculateProposalRoi(impact, builderSummary);
+      const budgetDiffers = implCost !== builderSummary.oneTimeTotal || monthlySupport !== builderSummary.monthlyTotal;
+
+      const handleNumChange = (field, rawVal) => {
+        setNumericDrafts((p) => ({ ...p, [field]: rawVal }));
+        setInputNotice('');
       };
 
-      const handleBlur = (field, min, max, fallback) => {
-        setImpact((p) => ({ ...p, [field]: clampNumber(p[field], min, max, fallback) }));
+      const handleBlur = (field, rawVal, min, max, fallback, label) => {
+        const value = clampNumber(rawVal, min, max, fallback);
+        const parsed = rawVal === '' ? NaN : Number(rawVal);
+        setImpact((p) => ({ ...p, [field]: value }));
+        setNumericDrafts((p) => { const next = { ...p }; delete next[field]; return next; });
+        setInputNotice(!Number.isFinite(parsed)
+          ? `${label}: пустое значение заменено на ${formatNum(value)}.`
+          : parsed !== value ? `${label}: значение ограничено до ${formatNum(value)} (допустимо ${formatNum(min)}–${formatNum(max)}).` : '');
       };
 
       return (
@@ -5933,9 +5981,9 @@
                     type="number"
                     min={1}
                     max={50}
-                    value={impact.employees}
-                    onChange={(e) => handleNumChange('employees', e.target.value, 1, 50)}
-                    onBlur={() => handleBlur('employees', 1, 50, 3)}
+                    value={numericDrafts.employees ?? impact.employees}
+                    onChange={(e) => handleNumChange('employees', e.target.value)}
+                    onBlur={(e) => handleBlur('employees', e.target.value, 1, 50, 3, 'Сотрудники')}
                     className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
                   />
                 </div>
@@ -5947,9 +5995,9 @@
                     type="number"
                     min={1}
                     max={160}
-                    value={impact.hoursPerMonth}
-                    onChange={(e) => handleNumChange('hoursPerMonth', e.target.value, 1, 160)}
-                    onBlur={() => handleBlur('hoursPerMonth', 1, 160, 40)}
+                    value={numericDrafts.hoursPerMonth ?? impact.hoursPerMonth}
+                    onChange={(e) => handleNumChange('hoursPerMonth', e.target.value)}
+                    onBlur={(e) => handleBlur('hoursPerMonth', e.target.value, 1, 160, 40, 'Часы')}
                     className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
                   />
                 </div>
@@ -5962,9 +6010,9 @@
                     min={100}
                     max={15000}
                     step={100}
-                    value={impact.hourlyRate}
-                    onChange={(e) => handleNumChange('hourlyRate', e.target.value, 100, 15000)}
-                    onBlur={() => handleBlur('hourlyRate', 100, 15000, 1200)}
+                    value={numericDrafts.hourlyRate ?? impact.hourlyRate}
+                    onChange={(e) => handleNumChange('hourlyRate', e.target.value)}
+                    onBlur={(e) => handleBlur('hourlyRate', e.target.value, 100, 15000, 1200, 'Стоимость часа')}
                     className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
                   />
                 </div>
@@ -6014,9 +6062,9 @@
                       min={0}
                       max={50000000}
                       step={5000}
-                      value={impact.implCost}
-                      onChange={(e) => handleNumChange('implCost', e.target.value, 0, 50000000)}
-                      onBlur={() => handleBlur('implCost', 0, 50000000, 153000)}
+                      value={numericDrafts.implCost ?? impact.implCost}
+                      onChange={(e) => handleNumChange('implCost', e.target.value)}
+                      onBlur={(e) => handleBlur('implCost', e.target.value, 0, 50000000, 153000, 'Стоимость внедрения')}
                       className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
                     />
                   </div>
@@ -6029,14 +6077,16 @@
                       min={0}
                       max={2000000}
                       step={5000}
-                      value={impact.monthlySupport}
-                      onChange={(e) => handleNumChange('monthlySupport', e.target.value, 0, 2000000)}
-                      onBlur={() => handleBlur('monthlySupport', 0, 2000000, 0)}
+                      value={numericDrafts.monthlySupport ?? impact.monthlySupport}
+                      onChange={(e) => handleNumChange('monthlySupport', e.target.value)}
+                      onBlur={(e) => handleBlur('monthlySupport', e.target.value, 0, 2000000, 0, 'Сопровождение')}
                       className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
                     />
                   </div>
                 </div>
               </div>
+              {Object.keys(numericDrafts).length > 0 && <p className="text-xs text-[#7B837E]" role="status">Расчёт обновится после выхода из поля.</p>}
+              {inputNotice && <p className="text-xs text-[#9A4D17]" role="status">{inputNotice}</p>}
             </div>
 
             <div className="lg:col-span-6 space-y-4">
@@ -6087,7 +6137,17 @@
                 <strong className="text-[#222824]">Обратите внимание:</strong> высвобождение рабочего времени сотрудников не гарантирует прямой денежной экономии ФОТ и отражает потенциальную ценность перераспределения времени команды на аналитические задачи.
               </div>
 
-              <div className="bg-[#FAF9F6] border border-[#123F38]/25 rounded-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-[#FAF9F6] border border-[#123F38]/25 rounded-sm p-4 space-y-3">
+                {builderSummary.selectedCount > 0 ? (
+                  <div className="text-xs text-[#222824] space-y-1" aria-live="polite">
+                    <p className="font-semibold text-[#123F38]">Расчёт для коммерческого предложения</p>
+                    {budgetDiffers && <p className="text-[#9A4D17]">Ручной бюджет отличается от конфигурации. В КП окупаемость будет пересчитана по стоимости выбранного решения.</p>}
+                    <p>Внедрение: {builderSummary.hasFromPrice ? 'от ' : ''}{formatRub(builderSummary.oneTimeTotal)}; сопровождение: {builderSummary.monthlyTotal > 0 ? 'от ' : ''}{formatRub(builderSummary.monthlyTotal)} / мес.</p>
+                    <p>Высвобождение времени: {formatNum(proposalRoi.savedHours, 0)} ч/мес.; годовая оценка: {formatRub(proposalRoi.grossMonthly * 12)}.</p>
+                    <p>Условная окупаемость в КП: {proposalRoi.payback !== null ? `~${formatNum(proposalRoi.payback, 1)} мес.` : 'не указывается при неположительном эффекте или нулевой стоимости внедрения.'}</p>
+                  </div>
+                ) : <p className="text-xs text-[#7B837E]">Выберите модули, чтобы увидеть расчёт для КП по стоимости конфигурации.</p>}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#222824] cursor-pointer">
                   <input
                     type="checkbox"
@@ -6095,7 +6155,7 @@
                     onChange={(e) => setProposalMeta((p) => ({ ...p, includeRoi: e.target.checked }))}
                     className="accent-[#123F38] w-4 h-4"
                   />
-                  Подтверждаю параметры — включить этот расчёт в коммерческое предложение
+                  Подтверждаю параметры — включить расчёт по конфигурации в коммерческое предложение
                 </label>
                 <button
                   type="button"
@@ -6104,6 +6164,7 @@
                 >
                   Перейти к КП →
                 </button>
+                </div>
               </div>
             </div>
           </div>
@@ -6386,16 +6447,7 @@
         [selectedTaskIds]
       );
 
-      const roiStats = useMemo(() => {
-        const savedHours =
-          clampNumber(impact.employees, 1, 50, 3) *
-          clampNumber(impact.hoursPerMonth, 1, 160, 40) *
-          (clampNumber(impact.automationPercent, 10, 90, 60) / 100);
-        const grossMonthly = savedHours * clampNumber(impact.hourlyRate, 100, 15000, 1200);
-        const netMonthly = grossMonthly - summary.monthlyTotal;
-        const payback = netMonthly > 0 && summary.oneTimeTotal > 0 ? summary.oneTimeTotal / netMonthly : null;
-        return { savedHours, grossMonthly, netMonthly, payback };
-      }, [impact, summary.monthlyTotal, summary.oneTimeTotal]);
+      const roiStats = useMemo(() => calculateProposalRoi(impact, summary), [impact, summary.monthlyTotal, summary.oneTimeTotal]);
 
       const handleDownloadPdf = async () => {
         setPdfBusy(true);
@@ -7060,7 +7112,7 @@
       ];
 
       return (
-        <div className="min-h-screen bg-[#F3F0EA] text-[#222824] selection:bg-[#123F38] selection:text-[#FAF9F6]">
+        <div className={`min-h-screen bg-[#F3F0EA] text-[#222824] selection:bg-[#123F38] selection:text-[#FAF9F6] ${activeView === 'discover' ? 'home-active' : ''}`}>
           <header className="sticky top-0 z-40 bg-[#F3F0EA]/95 backdrop-blur-md border-b border-[#222824]/10 no-print">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
               <button
@@ -7068,10 +7120,10 @@
                 onClick={() => navigate('discover')}
                 className="text-left shrink-0"
               >
-                <div className="text-lg font-bold tracking-[0.18em] text-[#123F38] leading-none">
+                <div className="home-brand text-lg font-bold tracking-[0.18em] text-[#123F38] leading-none">
                   NEXORA
                 </div>
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#7B837E] mt-0.5">
+                <div className="home-brand-caption text-[10px] uppercase tracking-[0.12em] text-[#7B837E] mt-0.5">
                   Finance Intelligence Studio
                 </div>
               </button>
@@ -7084,7 +7136,8 @@
                       key={step.id}
                       type="button"
                       onClick={() => navigate(step.id)}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-sm transition-colors ${
+                      aria-current={active ? 'page' : undefined}
+                      className={`home-nav-button inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-sm transition-colors ${
                         active
                           ? 'bg-[#123F38] text-[#FAF9F6]'
                           : 'text-[#7B837E] hover:text-[#222824] hover:bg-[#FAF9F6]'
@@ -7106,7 +7159,7 @@
                     setDemoSubTab('dashboard');
                     navigate('experience');
                   }}
-                  className={`px-3 py-2 text-xs font-medium rounded-sm transition-colors ${
+                  className={`home-nav-button px-3 py-2 text-xs font-medium rounded-sm transition-colors ${
                     activeView === 'experience'
                       ? 'bg-[#FAF9F6] text-[#123F38] border border-[#123F38]/25'
                       : 'text-[#7B837E] hover:text-[#222824]'
@@ -7117,7 +7170,7 @@
                 <button
                   type="button"
                   onClick={() => navigate('impact')}
-                  className={`px-3 py-2 text-xs font-medium rounded-sm transition-colors ${
+                  className={`home-nav-button px-3 py-2 text-xs font-medium rounded-sm transition-colors ${
                     activeView === 'impact'
                       ? 'bg-[#FAF9F6] text-[#123F38] border border-[#123F38]/25'
                       : 'text-[#7B837E] hover:text-[#222824]'
@@ -7142,7 +7195,7 @@
                     <button
                       type="button"
                       onClick={() => navigate('proposal')}
-                      className="px-3.5 py-2 bg-[#ED8A40] hover:bg-[#D97930] text-[#FAF9F6] text-xs font-semibold rounded-sm transition-colors"
+                      className="home-header-action px-3.5 py-2 bg-[#ED8A40] hover:bg-[#D97930] text-[#FAF9F6] text-xs font-semibold rounded-sm transition-colors"
                     >
                       Получить КП
                     </button>
@@ -7151,7 +7204,7 @@
                   <button
                     type="button"
                     onClick={() => navigate('build')}
-                    className="px-3.5 py-2 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-xs font-semibold rounded-sm transition-colors"
+                    className="home-header-action px-3.5 py-2 bg-[#123F38] hover:bg-[#0D2E29] text-[#FAF9F6] text-xs font-semibold rounded-sm transition-colors"
                   >
                     Конструктор
                   </button>
@@ -7166,7 +7219,8 @@
                     key={s.id}
                     type="button"
                     onClick={() => navigate(s.id)}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-sm ${
+                  aria-current={activeView === s.id ? 'page' : undefined}
+                  className={`home-nav-button px-3 py-1.5 text-xs font-semibold rounded-sm ${
                       activeView === s.id ? 'bg-[#123F38] text-[#FAF9F6]' : 'text-[#7B837E]'
                     }`}
                   >
@@ -7275,12 +7329,12 @@
           </main>
 
           {summary.selectedCount > 0 && activeView !== 'proposal' && (
-            <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-t border-[#222824]/15 px-4 py-3 flex items-center justify-between gap-3 no-print">
+            <div className="home-mobile-summary sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-t border-[#222824]/15 px-4 py-3 flex items-center justify-between gap-3 no-print">
               <div>
                 <div className="text-[10px] uppercase text-[#7B837E]">
                   Выбрано: {summary.selectedCount} мод.
                 </div>
-                <div className="text-base font-bold text-[#123F38] tabular-nums">
+                <div className="home-summary-value text-base font-bold text-[#123F38] tabular-nums">
                   {summary.hasFromPrice ? 'от ' : ''}
                   {formatRub(summary.oneTimeTotal)}
                 </div>
