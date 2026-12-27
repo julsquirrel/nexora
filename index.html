@@ -290,6 +290,24 @@
     .scenario-chart-svg [role=button]:focus-visible { outline: none; }
     .scenario-chart-svg [role=button]:focus-visible > rect:first-child { fill-opacity: .15; stroke: #0799A5; stroke-width: 2; }
     .scenario-exact { margin-top: 8px; padding: 9px 12px; border: 1px solid #DCE8F2; border-radius: 8px; background: #F5F8FC; font-size: 12px; }
+    #root:has(.impact-view) > div { background: #F5F8FC; color: #102349; }
+    #root:has(.impact-view) header, #root:has(.impact-view) .home-mobile-summary { background: rgba(245,248,252,.97); border-color: #DCE8F2; }
+    @media (max-width: 639px) { html:has(.impact-view) { scroll-padding-top: 130px; scroll-padding-bottom: 90px; } }
+    .impact-view { color: #102349; }
+    .impact-panel { background: #FFFFFF; border: 1px solid #DCE8F2; border-radius: 14px; }
+    .impact-field { display: block; width: 100%; padding: 9px 12px; background: #F5F8FC; border: 1px solid #DCE8F2; border-radius: 7px; color: #102349; font-size: 14px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+    .impact-view button:focus-visible, .impact-view input:focus-visible, .impact-view summary:focus-visible { outline: 3px solid #0799A5; outline-offset: 3px; }
+    .impact-view input[type=checkbox] { accent-color: #16469A; }
+    .impact-view input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; }
+    .impact-view input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 8px; background: linear-gradient(to right, #0799A5 0%, #0799A5 var(--impact-progress), #DCE8F2 var(--impact-progress), #DCE8F2 100%); }
+    .impact-view input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: #16469A; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px #16469A; }
+    .impact-view input[type=range]::-moz-range-track { height: 6px; border-radius: 8px; background: linear-gradient(to right, #0799A5 0%, #0799A5 var(--impact-progress), #DCE8F2 var(--impact-progress), #DCE8F2 100%); }
+    .impact-view input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #16469A; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px #16469A; }
+    .impact-card { background: linear-gradient(135deg, #E9F0FA 0%, #BCE9E5 100%); border: 1px solid #DCE8F2; border-radius: 12px; padding: 18px; min-width: 0; min-height: 164px; display: flex; flex-direction: column; justify-content: space-between; }
+    .impact-card.is-payback { background: #16469A; border-color: #16469A; }
+    .impact-card-value { font-size: clamp(17px, 2vw, 24px); font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .impact-proposal-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 6px 0; border-bottom: 1px solid #DCE8F2; }
+    .impact-proposal-row strong { text-align: right; font-variant-numeric: tabular-nums; }
     @media (max-width: 639px) {
       .scenario-chart-svg { min-width: 840px; }
       .scenario-chart-hint { display: block; }
@@ -5433,6 +5451,26 @@
       return { savedHours, grossMonthly, netMonthly, payback };
     }
 
+    function formatImpactHours(value) {
+      const hundredths = Math.round(value * 100);
+      return formatNum(hundredths / 100, hundredths % 100 === 0 ? 0 : hundredths % 10 === 0 ? 1 : 2);
+    }
+
+    function describeImpactPayback(initialCost, monthlyEffect, payback) {
+      if (monthlyEffect <= 0) return { value: 'Окупаемость не достигается при заданных допущениях', note: initialCost === 0 ? 'Первоначальные затраты отсутствуют.' : '' };
+      if (initialCost === 0) return { value: 'Не применяется', note: 'Первоначальные затраты отсутствуют.' };
+      if (payback > 0 && payback < 0.1) return { value: 'Менее 0,1 мес.', note: '' };
+      return { value: `~${formatNum(payback, 1)} мес.`, note: '' };
+    }
+
+    function impactPaybackText(initialCost, monthlyEffect, payback) {
+      const result = describeImpactPayback(initialCost, monthlyEffect, payback);
+      const text = `${result.value}${result.note ? `. ${result.note}` : ''}`;
+      return text.endsWith('.') ? text : `${text}.`;
+    }
+
+    const IMPACT_PROPOSAL_METHODOLOGY = 'Денежная оценка времени не гарантирует сокращения расходов на персонал. Годовая оценка предполагает 12 месяцев полного эффекта и не учитывает период внедрения или постепенное достижение эффекта.';
+
     function ImpactCalculatorView({
       impact,
       setImpact,
@@ -5477,221 +5515,66 @@
           : parsed !== value ? `${label}: значение ограничено до ${formatNum(value)} (допустимо ${formatNum(min)}–${formatNum(max)}).` : '');
       };
 
+      const calcPayback = describeImpactPayback(implCost, netMonthlyEffect, paybackMonths);
+
       return (
-        <div className="space-y-8">
-          <div className="border-b border-[#222824]/12 pb-5">
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#ED8A40] mb-1">
-              Дополнительный инструмент
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-semibold text-[#222824]">
-              Оценить потенциальный эффект автоматизации
-            </h2>
-            <p className="text-sm text-[#7B837E] mt-1">
-              Ориентировочный расчёт высвобождения рабочего времени вашей финансовой команды.
-            </p>
+        <div className="impact-view space-y-6">
+          <div className="border-b border-[#DCE8F2] pb-5">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-[#102349]">Оцените эффект автоматизации</h2>
+            <p className="text-sm text-[#526985] mt-2">Оцените, сколько рабочего времени может высвободить автоматизация финансовых процессов и какова его денежная оценка</p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-6 bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-6 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <section className="impact-panel lg:col-span-6 p-4 sm:p-5 space-y-5" aria-labelledby="impact-parameters-heading">
+              <h3 id="impact-parameters-heading" className="text-sm font-semibold text-[#102349]">Параметры расчёта</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
-                    Сотрудников занято отчётностью
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={50}
-                    value={numericDrafts.employees ?? impact.employees}
-                    onChange={(e) => handleNumChange('employees', e.target.value)}
-                    onBlur={(e) => handleBlur('employees', e.target.value, 1, 50, 3, 'Сотрудники')}
-                    className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
-                    Ручных часов / мес. на 1 чел.
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={160}
-                    value={numericDrafts.hoursPerMonth ?? impact.hoursPerMonth}
-                    onChange={(e) => handleNumChange('hoursPerMonth', e.target.value)}
-                    onBlur={(e) => handleBlur('hoursPerMonth', e.target.value, 1, 160, 40, 'Часы')}
-                    className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
-                    Стоимость часа специалиста, ₽
-                  </label>
-                  <input
-                    type="number"
-                    min={100}
-                    max={15000}
-                    step={100}
-                    value={numericDrafts.hourlyRate ?? impact.hourlyRate}
-                    onChange={(e) => handleNumChange('hourlyRate', e.target.value)}
-                    onBlur={(e) => handleBlur('hourlyRate', e.target.value, 100, 15000, 1200, 'Стоимость часа')}
-                    className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#7B837E] mb-1.5">
-                    Сокращение ручного труда: <strong className="text-[#123F38]">{automationPercent}%</strong>
-                  </label>
-                  <input
-                    type="range"
-                    min={10}
-                    max={90}
-                    step={5}
-                    value={automationPercent}
-                    onChange={(e) => setImpact((p) => ({ ...p, automationPercent: Number(e.target.value) }))}
-                    className="w-full accent-[#123F38] mt-2 cursor-pointer"
-                  />
-                </div>
+                <div><label htmlFor="impact-employees" className="block text-xs font-medium text-[#526985] mb-1.5">Количество сотрудников</label><input id="impact-employees" className="impact-field" type="number" min={1} max={50} value={numericDrafts.employees ?? impact.employees} onChange={(e) => handleNumChange('employees',e.target.value)} onBlur={(e) => handleBlur('employees',e.target.value,1,50,3,'Сотрудники')} /></div>
+                <div><label htmlFor="impact-hours" className="block text-xs font-medium text-[#526985] mb-1.5">Ручная работа на сотрудника, ч/мес.</label><input id="impact-hours" className="impact-field" type="number" min={1} max={160} value={numericDrafts.hoursPerMonth ?? impact.hoursPerMonth} onChange={(e) => handleNumChange('hoursPerMonth',e.target.value)} onBlur={(e) => handleBlur('hoursPerMonth',e.target.value,1,160,40,'Часы')} /></div>
+                <div><label htmlFor="impact-rate" className="block text-xs font-medium text-[#526985] mb-1.5">Стоимость часа специалиста, ₽</label><input id="impact-rate" className="impact-field" type="number" min={100} max={15000} step={100} value={numericDrafts.hourlyRate ?? impact.hourlyRate} onChange={(e) => handleNumChange('hourlyRate',e.target.value)} onBlur={(e) => handleBlur('hourlyRate',e.target.value,100,15000,1200,'Стоимость часа')} /></div>
+                <div><label htmlFor="impact-automation" className="flex justify-between gap-2 text-xs font-medium text-[#526985] mb-1.5"><span>Сокращение ручного труда</span><strong className="text-[#16469A]">{automationPercent}%</strong></label><input id="impact-automation" type="range" min={10} max={90} step={5} value={automationPercent} onChange={(e) => setImpact((p) => ({...p,automationPercent:Number(e.target.value)}))} style={{'--impact-progress':`${(automationPercent-10)/80*100}%`}} /><div className="flex justify-between text-[11px] text-[#526985]"><span>10%</span><span>90%</span></div></div>
               </div>
 
-              <div className="pt-4 border-t border-[#222824]/10 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#222824]">Параметры бюджета</span>
-                  {builderSummary.selectedCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setImpact((p) => ({
-                          ...p,
-                          implCost: builderSummary.oneTimeTotal,
-                          monthlySupport: builderSummary.monthlyTotal,
-                        }))
-                      }
-                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#123F38]/10 hover:bg-[#123F38]/20 text-[#123F38] text-xs font-semibold rounded-sm"
-                    >
-                      <Icons.RefreshCw className="w-3 h-3" />
-                      Взять из конфигурации ({formatRub(builderSummary.oneTimeTotal)})
-                    </button>
-                  )}
-                </div>
+              <div className="pt-4 border-t border-[#DCE8F2] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-xs font-semibold text-[#102349]">Бюджет решения</h4>{builderSummary.selectedCount > 0 && <button type="button" onClick={() => setImpact((p) => ({...p,implCost:builderSummary.oneTimeTotal,monthlySupport:builderSummary.monthlyTotal}))} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F5F8FC] hover:bg-[#DCE8F2] text-[#16469A] text-xs font-semibold rounded-sm"><Icons.RefreshCw className="w-3 h-3" />Взять из конфигурации</button>}</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-[#7B837E] mb-1">
-                      Стоимость внедрения, ₽
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={50000000}
-                      step={5000}
-                      value={numericDrafts.implCost ?? impact.implCost}
-                      onChange={(e) => handleNumChange('implCost', e.target.value)}
-                      onBlur={(e) => handleBlur('implCost', e.target.value, 0, 50000000, 153000, 'Стоимость внедрения')}
-                      className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-[#7B837E] mb-1">
-                      Ежемесячное сопровождение, ₽
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={2000000}
-                      step={5000}
-                      value={numericDrafts.monthlySupport ?? impact.monthlySupport}
-                      onChange={(e) => handleNumChange('monthlySupport', e.target.value)}
-                      onBlur={(e) => handleBlur('monthlySupport', e.target.value, 0, 2000000, 0, 'Сопровождение')}
-                      className="w-full px-3 py-2 bg-[#F3F0EA] border border-[#222824]/15 rounded-sm text-sm font-semibold tabular-nums"
-                    />
-                  </div>
+                  <div><label htmlFor="impact-implementation" className="block text-xs font-medium text-[#526985] mb-1.5">Стоимость внедрения, ₽ · разово</label><input id="impact-implementation" className="impact-field" type="number" min={0} max={50000000} step={5000} value={numericDrafts.implCost ?? impact.implCost} onChange={(e) => handleNumChange('implCost',e.target.value)} onBlur={(e) => handleBlur('implCost',e.target.value,0,50000000,153000,'Стоимость внедрения')} /></div>
+                  <div><label htmlFor="impact-support" className="block text-xs font-medium text-[#526985] mb-1.5">Сопровождение, ₽/мес.</label><input id="impact-support" className="impact-field" type="number" min={0} max={2000000} step={5000} value={numericDrafts.monthlySupport ?? impact.monthlySupport} onChange={(e) => handleNumChange('monthlySupport',e.target.value)} onBlur={(e) => handleBlur('monthlySupport',e.target.value,0,2000000,0,'Сопровождение')} /></div>
                 </div>
               </div>
-              {Object.keys(numericDrafts).length > 0 && <p className="text-xs text-[#7B837E]" role="status">Расчёт обновится после выхода из поля.</p>}
-              {inputNotice && <p className="text-xs text-[#9A4D17]" role="status">{inputNotice}</p>}
-            </div>
+              {Object.keys(numericDrafts).length > 0 && <p className="text-xs text-[#526985]" role="status">Расчёт обновится после выхода из поля.</p>}
+              {inputNotice && <p className="text-xs text-[#07566A]" role="status">{inputNotice}</p>}
+            </section>
 
-            <div className="lg:col-span-6 space-y-4">
+            <section className="lg:col-span-6 space-y-4" aria-labelledby="impact-results-heading">
+              <h3 id="impact-results-heading" className="text-sm font-semibold text-[#102349]">Потенциальный эффект</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
-                  <div className="text-xs text-[#7B837E]">Высвобождение времени</div>
-                  <div className="text-2xl font-bold tabular-nums mt-1">
-                    {formatNum(savedHoursMonth, savedHoursMonth % 1 === 0 ? 0 : 1)} ч / мес.
-                  </div>
-                </div>
-                <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
-                  <div className="text-xs text-[#7B837E]">Оценка в месяц</div>
-                  <div className="text-2xl font-bold text-[#123F38] tabular-nums mt-1">
-                    {formatRub(grossMonthlyValue)}
-                  </div>
-                  <div className="text-[11px] text-[#7B837E] mt-0.5">
-                    Чистый эффект: {formatRub(netMonthlyEffect)} / мес.
-                  </div>
-                </div>
-                <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-5">
-                  <div className="text-xs text-[#7B837E]">Оценка в год</div>
-                  <div className="text-2xl font-bold text-[#123F38] tabular-nums mt-1">
-                    {formatRub(grossAnnualValue)}
-                  </div>
-                  <div className="text-[11px] text-[#7B837E] mt-0.5">
-                    За 1-й год с учётом затрат: {formatRub(netYear1Effect)}
-                  </div>
-                </div>
-                <div className="bg-[#123F38] text-[#FAF9F6] rounded-sm p-5">
-                  <div className="text-xs text-[#FAF9F6]/75">Условный ориентир окупаемости</div>
-                  {netMonthlyEffect <= 0 ? (
-                    <div className="text-xs text-[#ED8A40] mt-2 leading-relaxed">
-                      При текущих параметрах регулярные расходы превышают или равны оценочному эффекту.
-                    </div>
-                  ) : implCost === 0 ? (
-                    <div className="text-xs text-[#FAF9F6]/80 mt-2">
-                      Укажите стоимость внедрения для расчёта.
-                    </div>
-                  ) : (
-                    <div className="text-2xl font-bold text-[#ED8A40] tabular-nums mt-1">
-                      ~{formatNum(paybackMonths, 1)} мес.
-                    </div>
-                  )}
-                </div>
+                <div className="impact-card" data-impact-result="hours"><div className="text-xs text-[#526985]">Высвобождение времени</div><div className="impact-card-value text-[#102349]">{formatImpactHours(savedHoursMonth)} ч/мес.</div><div className="text-xs text-[#526985]">{formatImpactHours(savedHoursMonth*12)} ч/год</div></div>
+                <div className="impact-card" data-impact-result="monthly"><div className="text-xs text-[#526985]">Денежная оценка времени в месяц</div><div className="impact-card-value text-[#102349]">{formatRub(grossMonthlyValue)}</div><div className={`text-xs ${netMonthlyEffect < 0 ? 'text-[#B91C1C]' : 'text-[#526985]'}`}>После сопровождения: {formatRub(netMonthlyEffect)} / мес.</div></div>
+                <div className="impact-card" data-impact-result="year"><div className="text-xs text-[#526985]">Оценочный эффект за первый год</div><div className={`impact-card-value ${netYear1Effect < 0 ? 'text-[#B91C1C]' : 'text-[#102349]'}`}>{formatRub(netYear1Effect)}</div><div className="text-xs text-[#526985]">С учётом затрат на решение</div></div>
+                <div className="impact-card is-payback" data-impact-result="payback"><div className="text-xs text-[#DDF4F3]">Условная окупаемость</div><div className="impact-card-value text-white">{calcPayback.value}</div><div className="text-xs text-[#DDF4F3]">При заданных допущениях{calcPayback.note && <><br />{calcPayback.note}</>}</div></div>
               </div>
-
-              <div className="bg-[#FAF9F6] border border-[#222824]/12 rounded-sm p-4 text-xs text-[#7B837E] leading-relaxed">
-                <strong className="text-[#222824]">Обратите внимание:</strong> высвобождение рабочего времени сотрудников не гарантирует прямой денежной экономии ФОТ и отражает потенциальную ценность перераспределения времени команды на аналитические задачи.
+              <div className="impact-panel p-4 text-xs text-[#526985] leading-relaxed space-y-2"><p>Денежная оценка высвобождаемого времени не означает гарантированного сокращения расходов на персонал.</p><p>Расчёт первого года предполагает 12 месяцев полного оценочного эффекта и не учитывает период внедрения или постепенное достижение эффекта.</p>
+                <details className="dashboard-details"><summary>Подробности расчёта</summary><div className="space-y-1 mt-2"><p>Высвобождение времени: {formatImpactHours(savedHoursMonth)} ч/мес. и {formatImpactHours(savedHoursMonth*12)} ч/год.</p><p>Денежная оценка времени: {formatRub(grossMonthlyValue)} / мес. и {formatRub(grossAnnualValue)} / год.</p><p>Сопровождение: {formatRub(monthlySupport)} / мес.; внедрение: {formatRub(implCost)}.</p><p>Эффект после сопровождения: {formatRub(netMonthlyEffect)} / мес.; за первый год с учётом затрат: {formatRub(netYear1Effect)}.</p><p>Условная окупаемость = стоимость внедрения / месячный эффект после сопровождения, когда оба значения положительны.</p></div></details>
               </div>
-
-              <div className="bg-[#FAF9F6] border border-[#123F38]/25 rounded-sm p-4 space-y-3">
-                {builderSummary.selectedCount > 0 ? (
-                  <div className="text-xs text-[#222824] space-y-1" aria-live="polite">
-                    <p className="font-semibold text-[#123F38]">Расчёт для коммерческого предложения</p>
-                    {budgetDiffers && <p className="text-[#9A4D17]">Ручной бюджет отличается от конфигурации. В КП окупаемость будет пересчитана по стоимости выбранного решения.</p>}
-                    <p>Внедрение: {builderSummary.hasFromPrice ? 'от ' : ''}{formatRub(builderSummary.oneTimeTotal)}; сопровождение: {builderSummary.monthlyTotal > 0 ? 'от ' : ''}{formatRub(builderSummary.monthlyTotal)} / мес.</p>
-                    <p>Высвобождение времени: {formatNum(proposalRoi.savedHours, 0)} ч/мес.; годовая оценка: {formatRub(proposalRoi.grossMonthly * 12)}.</p>
-                    <p>Условная окупаемость в КП: {proposalRoi.payback !== null ? `~${formatNum(proposalRoi.payback, 1)} мес.` : 'не указывается при неположительном эффекте или нулевой стоимости внедрения.'}</p>
-                  </div>
-                ) : <p className="text-xs text-[#7B837E]">Выберите модули, чтобы увидеть расчёт для КП по стоимости конфигурации.</p>}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#222824] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={proposalMeta.includeRoi}
-                    onChange={(e) => setProposalMeta((p) => ({ ...p, includeRoi: e.target.checked }))}
-                    className="accent-[#123F38] w-4 h-4"
-                  />
-                  Подтверждаю параметры — включить расчёт по конфигурации в коммерческое предложение
-                </label>
-                <button
-                  type="button"
-                  onClick={onNavigateProposal}
-                  className="px-4 py-2 bg-[#123F38] text-[#FAF9F6] text-xs font-semibold rounded-sm shrink-0"
-                >
-                  Перейти к КП →
-                </button>
-                </div>
-              </div>
-            </div>
+            </section>
           </div>
+
+          <section className="impact-panel p-4 sm:p-5 space-y-4" aria-labelledby="impact-proposal-heading">
+            <h3 id="impact-proposal-heading" className="text-sm font-semibold text-[#102349]">Оценка для коммерческого предложения</h3>
+            {builderSummary.selectedCount > 0 ? <div className="text-xs text-[#526985]" aria-live="polite">
+              {budgetDiffers && <p className="mb-3 p-3 bg-[#F5F8FC] border border-[#DCE8F2] rounded-sm text-[#526985]">Ручной бюджет отличается от стоимости выбранного решения. В КП будет использован расчёт по конфигурации.</p>}
+              <div className="impact-proposal-row"><span>Разовая стоимость решения</span><strong className="text-[#102349]">{builderSummary.hasFromPrice ? 'от ' : ''}{formatRub(builderSummary.oneTimeTotal)}</strong></div>
+              <div className="impact-proposal-row"><span>Ежемесячное сопровождение</span><strong className="text-[#102349]">{builderSummary.monthlyTotal > 0 ? 'от ' : ''}{formatRub(builderSummary.monthlyTotal)} / мес.</strong></div>
+              <div className="impact-proposal-row"><span>Высвобождение времени</span><strong className="text-[#102349]">{formatImpactHours(proposalRoi.savedHours)} ч/мес.</strong></div>
+              <div className="impact-proposal-row"><span>Годовая денежная оценка времени</span><strong className="text-[#102349]">{formatRub(proposalRoi.grossMonthly*12)}</strong></div>
+              <div className="impact-proposal-row"><span>Условная окупаемость</span><strong className="text-[#102349]">{impactPaybackText(builderSummary.oneTimeTotal, proposalRoi.netMonthly, proposalRoi.payback)}</strong></div>
+            </div> : <p className="text-xs text-[#526985]">Выберите модули, чтобы увидеть предварительную оценку КП по стоимости конфигурации.</p>}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"><label className="inline-flex items-start gap-2.5 text-xs font-medium text-[#102349] cursor-pointer"><input type="checkbox" checked={proposalMeta.includeRoi} onChange={(e) => setProposalMeta((p) => ({...p,includeRoi:e.target.checked}))} className="w-4 h-4 shrink-0" />Включить оценочный эффект в коммерческое предложение</label><button type="button" onClick={onNavigateProposal} className="impact-proposal-action px-4 py-2.5 bg-[#16469A] hover:bg-[#102349] text-white text-xs font-semibold rounded-sm shrink-0">Перейти к предложению</button></div>
+          </section>
         </div>
       );
     }
+
 
     // ============================================================================
     // 9. ЭТАП 03 — YOUR SOLUTION (КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ + HTML)
@@ -5928,7 +5811,7 @@
         ] }, layout: 'lightHorizontalLines' }] : [{ text: 'Дополнительные работы не выбраны.' }]),
         { text: `Сопровождение: ${summary.chosenSupport.length ? summary.chosenSupport.map((s) => s.nameRu).join(' + ') : 'не выбрано'}`, margin: [0, 7, 0, 0] },
         ...(summary.monthlyTotal > 0 ? [{ text: `Стоимость сопровождения: от ${money(summary.monthlyTotal)} / мес.`, bold: true }] : []),
-        ...(proposalMeta.includeRoi ? [heading('Оценочный эффект автоматизации'), { text: `Высвобождение времени: ${formatNum(roiStats.savedHours, 0)} ч/мес. • Годовая оценка: ${money(roiStats.grossMonthly * 12)}${roiStats.payback !== null ? ` • Условный ориентир окупаемости: ~${formatNum(roiStats.payback, 1)} мес.` : ''}` }, { text: 'Высвобождение рабочего времени не гарантирует прямой денежной экономии.', fontSize: 9, color: '#58635d', margin: [0, 4, 0, 0] }] : []),
+        ...(proposalMeta.includeRoi ? [heading('Оценочный эффект автоматизации'), { text: `Высвобождение времени: ${formatImpactHours(roiStats.savedHours)} ч/мес. • Годовая оценка: ${money(roiStats.grossMonthly * 12)} • Условная окупаемость: ${impactPaybackText(summary.oneTimeTotal, roiStats.netMonthly, roiStats.payback)}` }, { text: IMPACT_PROPOSAL_METHODOLOGY, fontSize: 9, color: '#58635d', margin: [0, 4, 0, 0] }] : []),
         heading('Существенные допущения и ограничения'),
         { text: 'Расчёт предварительный. Финальная смета и календарный план утверждаются после аудита источников данных. Налоговый режим и порядок учёта НДС уточняются в договоре. Лицензии стороннего ПО оплачиваются отдельно.', fontSize: 9 },
         ...(summary.hasFromPrice ? [{ text: 'Стоимость индивидуальных интеграций («от») уточняется после оценки API и структуры данных.', fontSize: 9, margin: [0, 3, 0, 0] }] : []),
@@ -5999,9 +5882,7 @@
       const handleDownloadHtml = () => {
         try {
           const roiText = proposalMeta.includeRoi
-            ? `~${formatNum(roiStats.savedHours, 0)} ч/мес., оценка ${formatRub(roiStats.grossMonthly * 12)}/год${
-                roiStats.payback !== null ? `, ориентир окупаемости ~${formatNum(roiStats.payback, 1)} мес.` : ''
-              }`
+            ? `${formatImpactHours(roiStats.savedHours)} ч/мес., оценка ${formatRub(roiStats.grossMonthly * 12)}/год, условная окупаемость: ${impactPaybackText(summary.oneTimeTotal, roiStats.netMonthly, roiStats.payback)} ${IMPACT_PROPOSAL_METHODOLOGY}`
             : '';
           const html = generateStandaloneProposalHtml({
             summary,
@@ -6358,15 +6239,11 @@
                       Оценочный эффект автоматизации (подтверждено клиентом):
                     </div>
                     <div className="text-[#222824]">
-                      Высвобождение времени: <strong className="tabular-nums">{formatNum(roiStats.savedHours, 0)} ч/мес.</strong> •
+                      Высвобождение времени: <strong className="tabular-nums">{formatImpactHours(roiStats.savedHours)} ч/мес.</strong> •
                       Годовая оценка: <strong className="tabular-nums">{formatRub(roiStats.grossMonthly * 12)}</strong>
-                      {roiStats.payback !== null && (
-                        <>
-                          {' '}
-                          • Условный ориентир окупаемости: <strong className="tabular-nums">~{formatNum(roiStats.payback, 1)} мес.</strong>
-                        </>
-                      )}
+                      {' '}• Условная окупаемость: <strong className="tabular-nums">{impactPaybackText(summary.oneTimeTotal, roiStats.netMonthly, roiStats.payback)}</strong>
                     </div>
+                    <p className="text-[#526985]">{IMPACT_PROPOSAL_METHODOLOGY}</p>
                   </div>
                 )}
               </section>
