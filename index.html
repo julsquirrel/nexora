@@ -222,6 +222,84 @@
     .experience-view .dashboard-header [aria-label="Единицы измерения"] button[aria-pressed=true] { color: #FFFFFF; background: #16469A; }
     .experience-view .dashboard-header [aria-label="Единицы измерения"] button:not([aria-pressed=true]) { color: #526985; background: #FFFFFF; }
     .experience-view .dashboard-header [aria-label="Единицы измерения"] button:not([aria-pressed=true]):hover { color: #102349; background: #DCE8F2; }
+    #root:has(.cash-view) > div { background: #F5F8FC; color: #102349; }
+    #root:has(.cash-view) header { background: rgba(245,248,252,.97); border-color: #DCE8F2; }
+    .cash-view { color: #102349; }
+    .cash-view .dashboard-header { border-color: #DCE8F2; }
+    .cash-view .dashboard-header h2 { color: #102349; }
+    .cash-view .dashboard-header > div:first-child > div { color: #07566A; background: #DDF4F3; border-color: #0799A5; }
+    .cash-view button:focus-visible, .cash-view input:focus-visible, .cash-view summary:focus-visible, .cash-view [role=button]:focus-visible, .cash-chart-scroll:focus-visible { outline: 3px solid #0799A5; outline-offset: 2px; }
+    .cash-view .dashboard-build-action { background: #16469A; color: #FFFFFF; }
+    .cash-view .dashboard-build-action:hover { background: #102349; }
+    .cash-view .dashboard-build-action:focus-visible { outline-offset: 3px; }
+    .cash-view [role=group] button[aria-pressed=true] { background: #16469A; color: #FFFFFF; box-shadow: inset 0 -3px #0799A5; }
+    .cash-view [role=group] button:not([aria-pressed=true]):hover { background: #DCE8F2; color: #102349; }
+    .cash-view [role=group] button[aria-pressed=true]:hover { background: #16469A; color: #FFFFFF; }
+    .cash-view .cash-kpi { background: linear-gradient(135deg, #E9F0FA 0%, #BCE9E5 100%); border-color: #DCE8F2; border-radius: 12px; }
+    .cash-view .cash-panel { background: #FFFFFF; border: 1px solid #DCE8F2; border-radius: 12px; }
+    .cash-view .cash-calendar button:hover { background: #DCE8F2; color: #102349; border-color: #DCE8F2; }
+    .cash-view .cash-calendar button[aria-pressed=true] { background: #16469A; color: #FFFFFF; }
+    .cash-legend { display: flex; flex-wrap: wrap; gap: 7px 16px; margin-bottom: 10px; font-size: 12px; color: #526985; }
+    .cash-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .cash-legend i { width: 12px; height: 9px; display: inline-block; flex: none; }
+    .cash-legend-in { background: #0799A5; } .cash-legend-out { background: #438FCE; }
+    .cash-legend .cash-legend-line { width: 16px; height: 3px; background: #102349; }
+    .cash-legend-gap { background: #FEF2F2; border: 1px solid #B91C1C; }
+    .cash-chart-scroll { overflow-x: auto; max-width: 100%; }
+    .cash-chart-svg { display: block; width: 100%; height: auto; }
+    .cash-chart-svg [role=button] { cursor: pointer; }
+    .cash-chart-svg [role=button]:focus-visible { outline: none; }
+    .cash-chart-svg [role=button]:focus-visible > rect:first-child { fill-opacity: .15; stroke: #0799A5; stroke-width: 2; }
+    .cash-chart-hint { margin: 8px 0 0; font-size: 11px; color: #526985; }
+    .cash-exact { margin-top: 10px; padding: 10px 12px; border: 1px solid #DCE8F2; border-radius: 8px; background: #F5F8FC; font-size: 12px; line-height: 1.5; }
+    .cash-summary dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 20px; }
+    .cash-summary dt { color: #526985; margin-bottom: 4px; }
+    .cash-summary dd { font-weight: 700; color: #102349; }
+    .cash-summary.is-risk dd { color: #B91C1C; }
+    .cash-view .cash-calendar td, .cash-view .cash-calendar th { border-color: #DCE8F2; }
+    #root:has(.scenario-view) > div { background: #F5F8FC; color: #102349; }
+    #root:has(.scenario-view) header { background: rgba(245,248,252,.97); border-color: #DCE8F2; }
+    .scenario-view { color: #102349; }
+    .scenario-view .dashboard-header { border-color: #DCE8F2; }
+    .scenario-view .dashboard-header h2 { color: #102349; }
+    .scenario-view .dashboard-header > div:first-child > div { color: #07566A; background: #DDF4F3; border-color: #0799A5; }
+    .scenario-view button:focus-visible, .scenario-view input:focus-visible, .scenario-view summary:focus-visible, .scenario-view [role=button]:focus-visible, .scenario-chart-scroll:focus-visible { outline: 3px solid #0799A5; outline-offset: 3px; }
+    .scenario-view .dashboard-build-action { background: #16469A; color: #FFFFFF; }
+    .scenario-view .dashboard-build-action:hover { background: #102349; }
+    .scenario-panel { background: #FFFFFF; border: 1px solid #DCE8F2; border-radius: 12px; }
+    .scenario-kpi { background: linear-gradient(135deg, #E9F0FA 0%, #BCE9E5 100%); border: 1px solid #DCE8F2; border-radius: 12px; }
+    .scenario-view [role=group] button[aria-pressed=true] { background: #16469A; color: #FFFFFF; box-shadow: inset 0 -3px #0799A5; }
+    .scenario-view [role=group] button:not([aria-pressed=true]):hover { background: #DCE8F2; color: #102349; }
+    .scenario-view [role=group] button[aria-pressed=true]:hover { background: #16469A; color: #FFFFFF; }
+    .scenario-view input[type=number] { background: #F5F8FC; border: 1px solid #DCE8F2; color: #102349; }
+    .scenario-range-wrap { position: relative; display: flex; align-items: center; height: 24px; }
+    .scenario-range-wrap::before { content: ''; position: absolute; left: 8px; right: 8px; height: 5px; border-radius: 8px; background: linear-gradient(to right, #DCE8F2 0%, #DCE8F2 var(--range-start), #0799A5 var(--range-start), #0799A5 var(--range-end), #DCE8F2 var(--range-end), #DCE8F2 100%); pointer-events: none; }
+    .scenario-range-wrap::after { content: ''; position: absolute; left: 50%; width: 2px; height: 13px; background: #526985; pointer-events: none; transform: translateX(-50%); }
+    .scenario-range-wrap input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; position: relative; }
+    .scenario-range-wrap input[type=range]::-webkit-slider-runnable-track { height: 5px; background: transparent; }
+    .scenario-range-wrap input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%; background: #16469A; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px #16469A; }
+    .scenario-range-wrap input[type=range]::-moz-range-track { height: 5px; background: transparent; }
+    .scenario-range-wrap input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #16469A; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px #16469A; }
+    .scenario-chart-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; color: #526985; font-size: 11px; margin-bottom: 10px; }
+    .scenario-chart-legend span { display: inline-flex; gap: 6px; align-items: center; }
+    .scenario-chart-legend i { display: inline-block; width: 10px; height: 10px; flex: none; }
+    .scenario-chart-scroll { overflow-x: auto; max-width: 100%; }
+    .scenario-chart-hint { display: none; color: #526985; font-size: 11px; margin-top: 6px; }
+    .scenario-chart-svg { display: block; width: 100%; min-width: 700px; height: auto; }
+    .scenario-chart-svg [role=button] { cursor: pointer; }
+    .scenario-chart-svg [role=button]:focus-visible { outline: none; }
+    .scenario-chart-svg [role=button]:focus-visible > rect:first-child { fill-opacity: .15; stroke: #0799A5; stroke-width: 2; }
+    .scenario-exact { margin-top: 8px; padding: 9px 12px; border: 1px solid #DCE8F2; border-radius: 8px; background: #F5F8FC; font-size: 12px; }
+    @media (max-width: 639px) {
+      .scenario-chart-svg { min-width: 840px; }
+      .scenario-chart-hint { display: block; }
+      .scenario-table table, .scenario-table tbody, .scenario-table tr { display: block; min-width: 0; }
+      .scenario-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .scenario-table tr { border: 1px solid #DCE8F2; border-radius: 8px; margin-bottom: 10px; padding: 6px 10px; }
+      .scenario-table td { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; text-align: right; white-space: normal; }
+      .scenario-table td::before { content: attr(data-label); color: #526985; text-align: left; font-weight: 500; }
+      .scenario-table td:first-child { display: block; padding: 4px 0 7px; text-align: left; }
+    }
     @media (min-width: 1280px) {
       #root header .home-logo { display: flex; align-items: center; gap: 12px; }
       #root header .home-brand-caption { border-left: 1px solid #DCE8F2; padding-left: 12px; margin-top: 0; font-size: 11px; }
@@ -748,301 +826,86 @@
      */
     function CashFlowLiquiditySvgChart({ days, unit = 'mln' }) {
       const [hoverIdx, setHoverIdx] = useState(null);
+      const [focusIdx, setFocusIdx] = useState(null);
+      const [selectedIdx, setSelectedIdx] = useState(null);
       if (!days || days.length === 0) return null;
 
-      const isThs = unit === 'ths';
-      const divisor = isThs ? 1e3 : 1e6;
-
-      const W = 760;
-      const H = 256;
-      const padL = isThs ? 56 : 38;
-      const padR = 10;
-      const padT = 12;
-      const padB = 26;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
-      const allVals = days.flatMap((d) => [
-        d.inflows / divisor,
-        -d.outflows / divisor,
-        d.endBalance / divisor,
-      ]);
-      const rawMin = Math.min(0, ...allVals);
-      const rawMax = Math.max(isThs ? 2000 : 2, ...allVals);
-      const span = Math.max(isThs ? 2000 : 2, rawMax - rawMin);
-      const stepBase = isThs
-        ? span > 25000 ? 5000 : span > 10000 ? 2000 : 1000
-        : span > 25 ? 5 : span > 10 ? 2 : 1;
-
-      const yMin = rawMin < 0 ? Math.floor((rawMin * 1.06) / stepBase) * stepBase : 0;
-      const yMax = Math.ceil((rawMax * 1.06) / stepBase) * stepBase || stepBase;
-      const range = Math.max(stepBase, yMax - yMin);
-
-      const yScale = (v) => padT + plotH - ((v - yMin) / range) * plotH;
-      const zeroY = yScale(0);
-
-      // Формирование аккуратных делений оси Y, включающих 0
-      const rawTicks = [];
-      for (let v = yMin; v <= yMax + stepBase * 0.01; v += stepBase) {
-        rawTicks.push(Math.round(v * 10) / 10);
-      }
-      const tickStepStride = rawTicks.length > 6 ? Math.ceil(rawTicks.length / 5) : 1;
-      const ticksSet = new Set([0, yMin, yMax]);
-      rawTicks.forEach((v, idx) => {
-        if (idx % tickStepStride === 0) ticksSet.add(v);
+      const divisor = unit === 'ths' ? 1e3 : 1e6;
+      const unitLabel = unit === 'ths' ? 'тыс. ₽' : 'млн ₽';
+      const W = 1200, H = 280, left = 35, right = 35, top = 32, bottom = 36;
+      const plotW = W - left - right, plotH = H - top - bottom;
+      const values = days.flatMap((d) => [d.inflows, -d.outflows, d.endBalance]);
+      values.push(days[0].startBalance, 0);
+      const minValue = Math.min(...values), maxValue = Math.max(1, ...values);
+      const span = Math.max(1, maxValue - minValue);
+      const low = minValue < 0 ? minValue - span * .13 : 0;
+      const high = maxValue + span * .18;
+      const y = (v) => top + plotH - ((v - low) / (high - low)) * plotH;
+      const zero = y(0), colW = plotW / days.length;
+      const x = (i) => left + (i + .5) * colW;
+      const barW = Math.min(18, colW * .55);
+      const dateStride = days.length <= 16 ? 2 : days.length <= 32 ? 5 : 7;
+      const path = `M ${left} ${y(days[0].startBalance)} ` + days.map((d, i) => `L ${x(i)} ${y(d.endBalance)}`).join(' ');
+      const activeIdx = focusIdx !== null ? focusIdx : hoverIdx !== null ? hoverIdx : selectedIdx;
+      const active = activeIdx !== null ? days[activeIdx] : null;
+      const minIdx = days.reduce((best, d, i) => d.endBalance < days[best].endBalance ? i : best, 0);
+      const changeIndices = days.map((d, i) => ({ i, change: Math.abs(d.endBalance - d.startBalance) })).filter((d) => d.change > 0).sort((a, b) => b.change - a.change).slice(0, 2).map((d) => d.i);
+      const candidates = [minIdx, days.length - 1, 0, ...changeIndices];
+      const labels = [];
+      const initialText = `Начало: ${formatDemoValue(days[0].startBalance, unit)}`;
+      labels.push({ key: 'initial', x: left + 4, y: Math.max(15, y(days[0].startBalance) - 10), text: initialText, anchor: 'start', negative: days[0].startBalance < 0 });
+      candidates.forEach((i) => {
+        if (labels.some((l) => l.key === i)) return;
+        const text = formatDemoValue(days[i].endBalance, unit);
+        const lx = Math.max(left + 28, Math.min(W - right - 28, x(i)));
+        let ly = Math.max(15, y(days[i].endBalance) - 10);
+        const width = Math.max(28, text.length * 8);
+        const collides = (yy) => labels.some((l) => Math.abs(yy - l.y) < 16 && Math.abs(lx - l.x) < width / 2 + (l.text.length * 8) / 2 + 8);
+        if (collides(ly)) ly = Math.min(H - bottom - 4, y(days[i].endBalance) + 20);
+        if (!collides(ly)) labels.push({ key: i, x: lx, y: ly, text, anchor: 'middle', negative: days[i].endBalance < 0 });
       });
-      const ticks = Array.from(ticksSet).sort((a, b) => a - b);
-
-      const colW = plotW / days.length;
-      const barW = Math.max(5, Math.min(18, colW * 0.56));
-      const xLeft = (i) => padL + i * colW;
-      const xCenter = (i) => padL + i * colW + colW / 2;
-      const dateTickStride = days.length <= 16 ? 2 : days.length <= 32 ? 5 : 7;
-
-      // Обычная линейная визуализация ежедневного остатка денежных средств
-      const linePath = days
-        .map((d, i) => `${i === 0 ? 'M' : 'L'} ${xCenter(i).toFixed(1)} ${yScale(d.endBalance / divisor).toFixed(1)}`)
-        .join(' ');
-
-      const activeDay = hoverIdx !== null && days[hoverIdx] ? days[hoverIdx] : null;
-      const handleSelect = (i) => setHoverIdx((prev) => (prev === i ? null : i));
 
       return (
-        <div className="relative w-full">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-[11px] text-[#475569]">
-            <h3 className="text-sm font-semibold text-[#0F172A]">
-              Прогноз денежных потоков и остатка денежных средств
-            </h3>
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#0F766E]" /> Поступления
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#C2414B]" /> Платежи
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-3.5 h-0.5 bg-[#1E3A5F]" /> Остаток ДС
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#FEE2E2] border border-[#DC2626]" /> Кассовый разрыв
-              </span>
-            </div>
+        <div className="cash-chart">
+          <h3 className="text-sm font-semibold text-[#102349] mb-3">Прогноз денежных потоков и остатка денежных средств</h3>
+          <div className="cash-legend" aria-label={`Легенда графика, ${unitLabel}`}>
+            <span><i className="cash-legend-in" /> Поступления, {unitLabel}</span>
+            <span><i className="cash-legend-out" /> Платежи, {unitLabel}</span>
+            <span><i className="cash-legend-line" /> Остаток на конец дня, {unitLabel}</span>
+            <span><i className="cash-legend-gap" /> Дни с дефицитом</span>
           </div>
-
-          <div className="overflow-x-auto -mx-1 px-1">
-            <div className="min-w-[460px]">
-              <svg
-                viewBox={`0 0 ${W} ${H}`}
-                className="w-full h-auto lg:max-h-[300px] overflow-visible"
-                role="img"
-                aria-label="Комбинированный график прогноза ликвидности: поступления, платежи и ежедневный остаток денежных средств"
-              >
-                <defs>
-                  <pattern id="cfGapHatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-                    <rect width="6" height="6" fill="#FEE2E2" fillOpacity="0.55" />
-                    <line x1="0" y1="0" x2="0" y2="6" stroke="#DC2626" strokeOpacity="0.28" strokeWidth="1.5" />
-                  </pattern>
-                </defs>
-
-                {/* Горизонтальная сетка и единая денежная ось Y */}
-                {ticks.map((tk) => {
-                  const y = yScale(tk);
-                  const isZero = tk === 0;
-                  const label = tk < 0 ? `−${formatNum(Math.abs(tk), 0)}` : formatNum(tk, 0);
-                  return (
-                    <g key={tk}>
-                      <line
-                        x1={padL}
-                        y1={y}
-                        x2={W - padR}
-                        y2={y}
-                        stroke={isZero ? '#475569' : '#CBD5E1'}
-                        strokeWidth={isZero ? '1.4' : '1'}
-                        strokeOpacity={isZero ? '0.9' : '0.6'}
-                        strokeDasharray={isZero ? undefined : '2 3'}
-                      />
-                      <text
-                        x={padL - 7}
-                        y={y + 3.5}
-                        textAnchor="end"
-                        fontSize="10.5"
-                        fontWeight={isZero ? '700' : '400'}
-                        fill={tk < 0 ? '#B91C1C' : isZero ? '#0F172A' : '#64748B'}
-                      >
-                        {label}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Выделение периодов кассового разрыва (цвет + штриховка) */}
-                {days.map((d, i) => {
-                  if (d.endBalance >= 0) return null;
-                  return (
-                    <rect
-                      key={`gap-band-${d.isoDate}`}
-                      x={xLeft(i)}
-                      y={padT}
-                      width={colW}
-                      height={plotH}
-                      fill="url(#cfGapHatch)"
-                    />
-                  );
-                })}
-
-                {/* Столбцы поступлений (+) и платежей (−) */}
-                {days.map((d, i) => {
-                  const cx = xCenter(i);
-                  const isHov = hoverIdx === i;
-                  const yIn = yScale(d.inflows / divisor);
-                  const yOut = yScale(-d.outflows / divisor);
-                  const hasBoth = d.inflows > 0 && d.outflows > 0;
-                  const wHalf = hasBoth ? Math.max(3, barW * 0.52) : barW;
-
-                  return (
-                    <g
-                      key={d.isoDate}
-                      onMouseEnter={() => setHoverIdx(i)}
-                      onMouseLeave={() => setHoverIdx(null)}
-                      onClick={() => handleSelect(i)}
-                      className="cursor-pointer"
-                    >
-                      <rect
-                        x={xLeft(i)}
-                        y={padT}
-                        width={colW}
-                        height={plotH}
-                        fill={isHov ? '#334155' : 'transparent'}
-                        fillOpacity={isHov ? 0.06 : 0}
-                      />
-                      {d.inflows > 0 && (
-                        <rect
-                          x={hasBoth ? cx - wHalf : cx - wHalf / 2}
-                          y={yIn}
-                          width={wHalf}
-                          height={Math.max(2, zeroY - yIn)}
-                          fill="#0F766E"
-                          fillOpacity={isHov ? 1 : 0.85}
-                          rx="1"
-                        />
-                      )}
-                      {d.outflows > 0 && (
-                        <rect
-                          x={hasBoth ? cx : cx - wHalf / 2}
-                          y={zeroY}
-                          width={wHalf}
-                          height={Math.max(2, yOut - zeroY)}
-                          fill="#C2414B"
-                          fillOpacity={isHov ? 1 : 0.85}
-                          rx="1"
-                        />
-                      )}
-                      {/* Подписи дат с адаптивным шагом */}
-                      {(i % dateTickStride === 0 || i === days.length - 1) && (
-                        <text
-                          x={cx}
-                          y={H - 6}
-                          textAnchor={i === days.length - 1 ? 'end' : 'middle'}
-                          fontSize="10"
-                          fill={d.endBalance < 0 ? '#B91C1C' : '#64748B'}
-                          fontWeight={d.endBalance < 0 ? '600' : '400'}
-                        >
-                          {d.shortLabel}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-
-                {/* Линейный график ежедневного остатка ДС */}
-                <path
-                  d={linePath}
-                  fill="none"
-                  stroke="#1E3A5F"
-                  strokeWidth="2.2"
-                  strokeLinejoin="round"
-                  className="pointer-events-none"
-                />
-
-                {/* Маркер точки только при наведении или касании */}
-                {activeDay && (
-                  <g className="pointer-events-none">
-                    <line
-                      x1={xCenter(hoverIdx)}
-                      y1={padT}
-                      x2={xCenter(hoverIdx)}
-                      y2={padT + plotH}
-                      stroke="#64748B"
-                      strokeWidth="1"
-                      strokeDasharray="2 2"
-                      strokeOpacity="0.6"
-                    />
-                    <circle
-                      cx={xCenter(hoverIdx)}
-                      cy={yScale(activeDay.endBalance / divisor)}
-                      r="4.5"
-                      fill={activeDay.endBalance < 0 ? '#B91C1C' : '#1E3A5F'}
-                      stroke="#FFFFFF"
-                      strokeWidth="1.6"
-                    />
-                  </g>
-                )}
-              </svg>
-            </div>
+          <div className="cash-chart-scroll" tabIndex={0} aria-label="Область прокрутки графика ликвидности">
+            <svg viewBox={`0 0 ${W} ${H}`} style={{minWidth: 1100}} className="cash-chart-svg" role="group" aria-label="Поступления, платежи и ежедневные остатки денежных средств">
+              {days.map((d, i) => d.endBalance < 0 && <rect key={`gap-${d.isoDate}`} x={left + i * colW} y={top} width={colW} height={plotH} fill="#FEF2F2" />)}
+              <line x1={left} y1={zero} x2={W-right} y2={zero} stroke="#526985" strokeWidth="1.5" />
+              {days.map((d, i) => {
+                const both = d.inflows > 0 && d.outflows > 0;
+                const bw = both ? barW / 2 : barW;
+                return <g key={d.isoDate} role="button" tabIndex={0}
+                  aria-label={`${d.fullLabel}: начальный остаток ${formatRub(d.startBalance)}, поступления ${formatRub(d.inflows)}, платежи ${formatRub(-d.outflows)}, конечный остаток ${formatRub(d.endBalance)}`}
+                  onMouseEnter={() => setHoverIdx(i)} onMouseLeave={() => setHoverIdx(null)}
+                  onFocus={() => setFocusIdx(i)} onBlur={() => setFocusIdx(null)}
+                  onClick={() => setSelectedIdx((prev) => prev === i ? null : i)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedIdx((prev) => prev === i ? null : i); } }}>
+                  <rect x={left + i * colW} y={top} width={colW} height={plotH} fill="#0799A5" fillOpacity={activeIdx === i ? .10 : 0} />
+                  {d.inflows > 0 && <rect x={both ? x(i)-bw : x(i)-bw/2} y={y(d.inflows)} width={bw} height={zero-y(d.inflows)} fill="#0799A5" />}
+                  {d.outflows > 0 && <rect x={both ? x(i) : x(i)-bw/2} y={zero} width={bw} height={y(-d.outflows)-zero} fill="#438FCE" />}
+                  {(i % dateStride === 0 || i === days.length - 1) && <text x={x(i)} y={H - 10} textAnchor={i === 0 ? 'start' : i === days.length - 1 ? 'end' : 'middle'} fontSize="13" fontWeight={d.endBalance < 0 ? '700' : '500'} fill={d.endBalance < 0 ? '#B91C1C' : '#526985'}>{d.shortLabel}</text>}
+                </g>;
+              })}
+              <path d={path} fill="none" stroke="#102349" strokeWidth="2.5" strokeLinejoin="round" pointerEvents="none" />
+              <circle cx={left} cy={y(days[0].startBalance)} r="3.5" fill="#102349" stroke="#FFFFFF" strokeWidth="1.5" pointerEvents="none" />
+              {days.map((d,i) => <circle key={d.isoDate} cx={x(i)} cy={y(d.endBalance)} r={activeIdx === i ? 4 : 3} fill={d.endBalance < 0 ? '#B91C1C' : '#102349'} stroke="#FFFFFF" strokeWidth="1.3" pointerEvents="none" />)}
+              {labels.map((l) => <text key={l.key} x={l.x} y={l.y} textAnchor={l.anchor} fontSize="13" fontWeight="700" fill={l.negative ? '#B91C1C' : '#102349'} stroke="#FFFFFF" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke" pointerEvents="none">{l.text}</text>)}
+            </svg>
           </div>
-
-          {activeDay && (
-            <div className="mt-2 sm:mt-0 sm:absolute sm:top-8 sm:right-2 bg-white/95 backdrop-blur-sm border border-[#CBD5E1] rounded-sm px-3.5 py-2.5 text-xs shadow-md pointer-events-none tabular-nums z-10 min-w-[230px] max-w-xs">
-              <div className="flex items-center justify-between gap-3 pb-1 mb-1.5 border-b border-[#E2E8F0]">
-                <span className="font-semibold text-[#0F172A]">{activeDay.fullLabel}</span>
-                {activeDay.endBalance < 0 && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase bg-[#FEE2E2] text-[#B91C1C] rounded-sm">
-                    Разрыв
-                  </span>
-                )}
-              </div>
-              <div className="space-y-1">
-                <div className="flex justify-between gap-4">
-                  <span className="text-[#64748B]">Начальный остаток:</span>
-                  <span className="font-medium text-[#334155]">{formatDemoMoney(activeDay.startBalance, unit)}</span>
-                </div>
-                {activeDay.inflows > 0 && (
-                  <div className="flex justify-between gap-4">
-                    <span className="text-[#64748B]">Поступления:</span>
-                    <span className="font-semibold text-[#0F766E]">
-                      {formatDemoMoney(activeDay.inflows, unit, { showSign: true })}
-                    </span>
-                  </div>
-                )}
-                {activeDay.outflows > 0 && (
-                  <div className="flex justify-between gap-4">
-                    <span className="text-[#64748B]">Платежи:</span>
-                    <span className="font-semibold text-[#B91C1C]">
-                      {formatDemoMoney(-activeDay.outflows, unit)}
-                    </span>
-                  </div>
-                )}
-                <div className="flex justify-between gap-4 pt-1 border-t border-[#F1F5F9]">
-                  <span className="text-[#64748B]">Конечный остаток:</span>
-                  <span className={`font-bold ${activeDay.endBalance < 0 ? 'text-[#B91C1C]' : 'text-[#1E3A5F]'}`}>
-                    {formatDemoMoney(activeDay.endBalance, unit)}
-                  </span>
-                </div>
-              </div>
-              {activeDay.ops.length > 0 && (
-                <div className="mt-1.5 pt-1.5 border-t border-[#F1F5F9] space-y-0.5 text-[11px] text-[#475569]">
-                  {activeDay.ops.map((op) => (
-                    <div key={op.id} className="truncate">
-                      • {op.titleRu}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          <p className="cash-chart-hint">Начало — остаток до операций первого дня. Выберите день для точных значений; длинный график можно прокрутить.</p>
+          {active && <div className="cash-exact" role="status"><strong>{active.fullLabel}:</strong> начальный остаток {formatRub(active.startBalance)}; поступления {formatRub(active.inflows)}; платежи {formatRub(-active.outflows)}; конечный остаток {formatRub(active.endBalance)}.{active.ops.length > 0 && <span> Операции: {active.ops.map((op) => op.titleRu).join(', ')}.</span>}</div>}
+          <details className="dashboard-details"><summary>Точные значения по дням</summary><ul>{days.map((d) => <li key={d.isoDate}><strong>{d.fullLabel}</strong>: начало {formatRub(d.startBalance)}, поступления {formatRub(d.inflows)}, платежи {formatRub(-d.outflows)}, конец {formatRub(d.endBalance)}.</li>)}</ul></details>
         </div>
       );
     }
+
 
     /**
      * Горизонтальная диаграмма сравнения рентабельности направлений бизнеса
@@ -1454,239 +1317,55 @@
      */
     function ScenarioEbitdaWaterfallChart({ steps, unit = 'mln' }) {
       const [hoverIdx, setHoverIdx] = useState(null);
+      const [focusIdx, setFocusIdx] = useState(null);
+      const [selectedIdx, setSelectedIdx] = useState(null);
       if (!steps || steps.length === 0) return null;
-
-      const isThs = unit === 'ths';
-      const divisor = isThs ? 1e3 : 1e6;
-
-      const W = 680;
-      const H = 276;
-      const padL = isThs ? 62 : 44;
-      const padR = 12;
-      const padT = 24;
-      const padB = 42;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
-      const allVals = steps.flatMap((s) => [s.start / divisor, s.end / divisor]);
-      const rawMin = Math.min(0, ...allVals);
-      const rawMax = Math.max(isThs ? 5000 : 5, ...allVals);
-      const span = Math.max(isThs ? 5000 : 5, rawMax - rawMin);
-      const stepBase = isThs
-        ? span > 40000 ? 10000 : span > 15000 ? 5000 : 2000
-        : span > 40 ? 10 : span > 15 ? 5 : 2;
-
-      const yMin = rawMin < 0 ? Math.floor((rawMin * 1.12) / stepBase) * stepBase : 0;
-      const yMax = Math.ceil((rawMax * 1.14) / stepBase) * stepBase || stepBase;
-      const range = Math.max(stepBase, yMax - yMin);
-
-      const yScale = (v) => padT + plotH - ((v - yMin) / range) * plotH;
-      const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(yMin + range * t));
-
-      const colW = plotW / steps.length;
-      const barW = Math.min(54, Math.max(26, colW * 0.58));
-      const activeStep = hoverIdx !== null ? steps[hoverIdx] : null;
-
-      const handleSelect = (i) => setHoverIdx((prev) => (prev === i ? null : i));
-
+      const W = 840, H = 260, left = 18, right = 18, top = 32, bottom = 49;
+      const vals = steps.flatMap((s) => [s.start, s.end]);
+      const min = Math.min(0, ...vals), max = Math.max(1, ...vals), span = Math.max(1, max-min);
+      const low = min < 0 ? min - span*.14 : 0, high = max + span*.20;
+      const plotH = H-top-bottom, colW = (W-left-right)/steps.length, barW = Math.min(55, colW*.53);
+      const y = (v) => top + plotH - ((v-low)/(high-low))*plotH;
+      const x = (i) => left+(i+.5)*colW;
+      const zero = y(0);
+      const activeIdx = focusIdx !== null ? focusIdx : hoverIdx !== null ? hoverIdx : selectedIdx;
+      const active = activeIdx !== null ? steps[activeIdx] : null;
+      const unitLabel = unit === 'ths' ? 'тыс. ₽' : 'млн ₽';
       return (
-        <div className="relative w-full">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-[11px] text-[#475569]">
-            <h3 className="text-sm font-semibold text-[#0F172A]">
-              Факторный анализ изменения EBITDA
-            </h3>
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#2B4C7E]" /> Итог
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#0F766E]" /> Положительное влияние
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-[1px] bg-[#C2414B]" /> Отрицательное влияние
-              </span>
-            </div>
+        <div className="scenario-chart">
+          <h3 className="text-sm font-semibold text-[#102349] mb-3">Факторный анализ изменения EBITDA</h3>
+          <div className="scenario-chart-legend">
+            <span><i style={{background:'#102349'}} /> База и сценарий</span>
+            <span><i style={{background:'#0799A5'}} /> Положительное влияние</span>
+            <span><i style={{background:'#438FCE'}} /> Отрицательное влияние</span>
+            <span>Значения: {unitLabel}</span>
           </div>
-
-          <div className="overflow-x-auto -mx-1 px-1">
-            <div className="min-w-[460px]">
-              <svg
-                viewBox={`0 0 ${W} ${H}`}
-                className="w-full h-auto lg:max-h-[300px] overflow-visible"
-                role="img"
-                aria-label="Каскадная диаграмма факторного анализа изменения EBITDA"
-              >
-                {ticks.map((tk, idx) => {
-                  const y = yScale(tk);
-                  const isZero = tk === 0;
-                  const tickLabel = tk < 0 ? `−${formatNum(Math.abs(tk), 0)}` : formatNum(tk, 0);
-                  return (
-                    <g key={idx}>
-                      <line
-                        x1={padL}
-                        y1={y}
-                        x2={W - padR}
-                        y2={y}
-                        stroke={isZero ? '#64748B' : '#CBD5E1'}
-                        strokeOpacity={isZero ? '0.85' : '0.6'}
-                        strokeDasharray={isZero ? undefined : '2 3'}
-                      />
-                      <text x={padL - 8} y={y + 3.5} textAnchor="end" fontSize="10.5" fill="#64748B">
-                        {tickLabel}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Соединительные линии между столбцами */}
-                {steps.map((s, i) => {
-                  if (i === steps.length - 1) return null;
-                  const x1 = padL + i * colW + colW / 2 + barW / 2;
-                  const x2 = padL + (i + 1) * colW + colW / 2 - barW / 2;
-                  const yConn = yScale(s.end / divisor);
-                  return (
-                    <line
-                      key={`wf-conn-${s.id}`}
-                      x1={x1}
-                      y1={yConn}
-                      x2={x2}
-                      y2={yConn}
-                      stroke="#94A3B8"
-                      strokeWidth="1"
-                      strokeDasharray="2 2"
-                    />
-                  );
-                })}
-
-                {/* Столбцы */}
-                {steps.map((s, i) => {
-                  const cx = padL + i * colW + colW / 2;
-                  const isHov = hoverIdx === i;
-                  const y1 = yScale(s.start / divisor);
-                  const y2 = yScale(s.end / divisor);
-                  const barTop = Math.min(y1, y2);
-                  const isZeroDelta = s.kind === 'delta' && Math.abs(s.value) < 1;
-                  const barH = isZeroDelta ? 2 : Math.max(3, Math.abs(y2 - y1));
-
-                  let fill = '#2B4C7E';
-                  if (s.kind === 'base') fill = '#94A3B8';
-                  else if (s.kind === 'final') fill = s.end < 0 ? '#B91C1C' : '#1E3A5F';
-                  else if (s.kind === 'delta') {
-                    if (isZeroDelta) fill = '#94A3B8';
-                    else fill = s.value > 0 ? '#0F766E' : '#C2414B';
-                  }
-
-                  const displayVal =
-                    s.kind === 'delta'
-                      ? isZeroDelta
-                        ? '0'
-                        : formatDemoValue(s.value, unit, { showSign: true })
-                      : formatDemoValue(s.value, unit);
-
-                  const labelColor =
-                    s.kind === 'delta'
-                      ? isZeroDelta
-                        ? '#64748B'
-                        : s.value > 0
-                        ? '#0F766E'
-                        : '#B91C1C'
-                      : '#0F172A';
-
-                  return (
-                    <g
-                      key={s.id}
-                      onMouseEnter={() => setHoverIdx(i)}
-                      onMouseLeave={() => setHoverIdx(null)}
-                      onClick={() => handleSelect(i)}
-                      className="cursor-pointer"
-                    >
-                      <rect
-                        x={padL + i * colW}
-                        y={padT}
-                        width={colW}
-                        height={plotH}
-                        fill={isHov ? '#334155' : 'transparent'}
-                        fillOpacity={isHov ? 0.05 : 0}
-                      />
-                      <rect
-                        x={cx - barW / 2}
-                        y={isZeroDelta ? y1 - 1 : barTop}
-                        width={barW}
-                        height={barH}
-                        fill={fill}
-                        fillOpacity={isHov ? 1 : 0.9}
-                        rx="1.5"
-                      />
-                      <text
-                        x={cx}
-                        y={Math.max(13, barTop - 6)}
-                        textAnchor="middle"
-                        fontSize="10.5"
-                        fontWeight="600"
-                        fill={labelColor}
-                      >
-                        {displayVal}
-                      </text>
-                      {s.shortLines.map((line, li) => (
-                        <text
-                          key={li}
-                          x={cx}
-                          y={padT + plotH + 15 + li * 12}
-                          textAnchor="middle"
-                          fontSize="10"
-                          fill={isHov ? '#0F172A' : '#64748B'}
-                          fontWeight={s.kind !== 'delta' || isHov ? '600' : '400'}
-                        >
-                          {line}
-                        </text>
-                      ))}
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
+          <div className="scenario-chart-scroll" tabIndex={0} aria-label="Область прокрутки факторного анализа">
+            <svg viewBox={`0 0 ${W} ${H}`} className="scenario-chart-svg" role="group" aria-label="Факторный анализ EBITDA">
+              <line x1={left} y1={zero} x2={W-right} y2={zero} stroke="#526985" strokeWidth="1.5" />
+              {steps.slice(0,-1).map((s,i) => <line key={`connector-${s.id}`} x1={x(i)+barW/2} y1={y(s.end)} x2={x(i+1)-barW/2} y2={y(s.end)} stroke="#AFC5D9" strokeWidth="1.2" strokeDasharray="3 3" />)}
+              {steps.map((s,i) => {
+                const y1 = y(s.start), y2 = y(s.end), barTop = Math.min(y1,y2), height = Math.abs(y2-y1);
+                const fill = s.kind === 'delta' ? (s.value > 0 ? '#0799A5' : s.value < 0 ? '#438FCE' : '#526985') : (s.kind === 'final' && s.value < 0 ? '#B91C1C' : '#102349');
+                return <g key={s.id} role="button" tabIndex={0} aria-label={`${s.label}: ${formatRub(s.value, s.kind === 'delta')}; после фактора ${formatRub(s.end)}`}
+                  onMouseEnter={() => setHoverIdx(i)} onMouseLeave={() => setHoverIdx(null)} onFocus={() => setFocusIdx(i)} onBlur={() => setFocusIdx(null)}
+                  onClick={() => setSelectedIdx((prev) => prev === i ? null : i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedIdx((prev) => prev === i ? null : i); } }}>
+                  <rect x={left+i*colW} y={top} width={colW} height={plotH} fill="#0799A5" fillOpacity={activeIdx === i ? .09 : 0} />
+                  {height > 0 && <rect x={x(i)-barW/2} y={barTop} width={barW} height={height} fill={fill} />}
+                  <text x={x(i)} y={Math.max(15, barTop-8)} textAnchor="middle" fontSize="13" fontWeight="700" fill={s.kind === 'final' && s.value < 0 ? '#B91C1C' : '#102349'}>{formatScenarioValue(s.value, unit, s.kind === 'delta')}</text>
+                  {s.shortLines.map((line,j) => <text key={j} x={x(i)} y={H-bottom+17+j*18} textAnchor="middle" fontSize="12" fill="#526985">{line}</text>)}
+                </g>;
+              })}
+            </svg>
           </div>
-
-          {activeStep && (
-            <div className="mt-2 sm:mt-0 sm:absolute sm:top-8 sm:right-2 bg-white/95 backdrop-blur-sm border border-[#CBD5E1] rounded-sm px-3.5 py-2.5 text-xs shadow-md pointer-events-none tabular-nums z-10 min-w-[220px]">
-              <div className="font-semibold text-[#0F172A] pb-1 mb-1.5 border-b border-[#E2E8F0]">
-                {activeStep.label}
-              </div>
-              <div className="space-y-1">
-                <div className="flex justify-between gap-4">
-                  <span className="text-[#64748B]">
-                    {activeStep.kind === 'delta' ? 'Влияние на EBITDA:' : 'Значение EBITDA:'}
-                  </span>
-                  <span
-                    className={`font-semibold ${
-                      activeStep.kind === 'delta'
-                        ? activeStep.value > 0
-                          ? 'text-[#0F766E]'
-                          : activeStep.value < 0
-                          ? 'text-[#B91C1C]'
-                          : 'text-[#64748B]'
-                        : 'text-[#1E3A5F]'
-                    }`}
-                  >
-                    {activeStep.kind === 'delta'
-                      ? formatDemoMoney(activeStep.value, unit, { showSign: true })
-                      : formatDemoMoney(activeStep.value, unit)}
-                  </span>
-                </div>
-                {activeStep.kind === 'delta' && (
-                  <div className="flex justify-between gap-4">
-                    <span className="text-[#64748B]">EBITDA после фактора:</span>
-                    <span className="font-medium text-[#334155]">
-                      {formatDemoMoney(activeStep.end, unit)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+          <p className="scenario-chart-hint">Чтобы увидеть все факторы, прокрутите график по горизонтали.</p>
+          {active && <div className="scenario-exact" role="status"><strong>{active.label}:</strong> {formatRub(active.value, active.kind === 'delta')}{active.kind === 'delta' && <span>; EBITDA после фактора: {formatRub(active.end)}</span>}.</div>}
+          <details className="dashboard-details"><summary>Точные значения факторов</summary><ul>{steps.map((s) => <li key={s.id}><strong>{s.label}:</strong> {formatRub(s.value, s.kind === 'delta')}{s.kind === 'delta' && `; после фактора ${formatRub(s.end)}`}</li>)}</ul></details>
+          <div className="mt-3 pt-3 border-t border-[#DCE8F2] text-xs text-[#526985]">Суммарное изменение EBITDA: <strong className="text-[#102349] tabular-nums">{formatScenarioValue(steps[steps.length-1].value-steps[0].value, unit, true)} {unitLabel}</strong></div>
         </div>
       );
     }
+
 
     // ============================================================================
     // 1. КОНСТАНТЫ, ФОРМАТИРОВАНИЕ И ПРОДУКТОВЫЙ КАТАЛОГ NEXORA 2.0
@@ -1738,6 +1417,16 @@
       if (rounded < 0) return `−${absFormatted}`;
       if (showSign && rounded > 0) return `+${absFormatted}`;
       return absFormatted;
+    };
+
+    const formatScenarioValue = (value, unit = 'mln', showSign = false) => {
+      const num = Number.isFinite(value) ? value : 0;
+      const scaled = num / (unit === 'ths' ? 1e3 : 1e6);
+      const rounded = Number(scaled.toFixed(1));
+      const formatted = formatNum(Math.abs(rounded), 1);
+      if (num < 0) return `−${formatted}`;
+      if (showSign && num > 0) return `+${formatted}`;
+      return formatted;
     };
 
     const clampNumber = (val, min, max, fallback) => {
@@ -4800,12 +4489,20 @@
         }));
       };
 
+      const presetProfiles = {
+        base: { volumeDeltaPct: 0, priceDeltaPct: 0, cogsDeltaPct: 0, opexDeltaPct: 0, fxRate: 90, taxRatePct: DEFAULT_TAX_RATE_PCT },
+        optimistic: { volumeDeltaPct: 10, priceDeltaPct: 5, cogsDeltaPct: -3, opexDeltaPct: 5, fxRate: 85 },
+        stress: { volumeDeltaPct: -12, priceDeltaPct: -4, cogsDeltaPct: 8, opexDeltaPct: 5, fxRate: 110 },
+      };
+      const presetProfile = presetProfiles[scenario.activePreset];
+      const activeScenarioPreset = presetProfile && Object.entries(presetProfile).every(([key, value]) => scenario[key] === value) ? scenario.activePreset : null;
+
       return (
-        <div className={`experience-view space-y-8 ${subTab === 'dashboard' ? 'dashboard-view' : ''}`}>
+        <div className={`experience-view space-y-8 ${subTab === 'dashboard' ? 'dashboard-view' : subTab === 'cashflow' ? 'cash-view' : 'scenario-view'}`}>
           <div className="dashboard-header flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#222824]/12 pb-6">
             <div className="space-y-2">
               <h2 className="text-2xl sm:text-3xl font-semibold text-[#222824]">
-                Витрина возможностей NEXORA
+                Витрина возможностей
               </h2>
               <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#ED8A40]/12 border border-[#ED8A40]/60 rounded-sm text-xs font-semibold text-[#B45916]">
                 <Icons.Info className="w-3.5 h-3.5" />
@@ -4841,30 +4538,6 @@
                 })}
               </div>
 
-              {subTab !== 'dashboard' && <div
-                className="inline-flex items-center gap-1 bg-[#FAF9F6] p-1 border border-[#222824]/12 rounded-sm"
-                role="group"
-                aria-label="Единицы измерения"
-              >
-                {[
-                  { id: 'ths', label: 'тыс. ₽' },
-                  { id: 'mln', label: 'млн ₽' },
-                ].map((u) => (
-                  <button
-                    key={u.id}
-                    type="button"
-                    aria-pressed={displayUnit === u.id}
-                    onClick={() => setDisplayUnit(u.id)}
-                    className={`px-2.5 py-2 text-xs font-semibold rounded-sm transition-colors ${
-                      displayUnit === u.id
-                        ? 'bg-[#123F38] text-[#FAF9F6]'
-                        : 'text-[#7B837E] hover:text-[#222824] hover:bg-[#F3F0EA]'
-                    }`}
-                  >
-                    {u.label}
-                  </button>
-                ))}
-              </div>}
             </div>
           </div>
 
@@ -5220,6 +4893,7 @@
                         key={opt.days}
                         type="button"
                         onClick={() => setCashHorizonDays(opt.days)}
+                        aria-pressed={cashHorizonDays === opt.days}
                         className={`px-2.5 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
                           cashHorizonDays === opt.days
                             ? 'bg-white text-[#0F172A] shadow-xs'
@@ -5237,6 +4911,11 @@
                     </strong>{' '}
                     ({cashFlowModel.horizonDays} дн.)
                   </span>
+                  <div className="inline-flex items-center gap-1 bg-white p-1 border border-[#DCE8F2] rounded-sm" role="group" aria-label="Единицы измерения">
+                    {[{ id: 'ths', label: 'тыс. ₽' }, { id: 'mln', label: 'млн ₽' }].map((u) => (
+                      <button key={u.id} type="button" aria-pressed={displayUnit === u.id} onClick={() => setDisplayUnit(u.id)} className="px-2.5 py-1.5 text-xs font-semibold rounded-sm transition-colors">{u.label}</button>
+                    ))}
+                  </div>
                 </div>
 
                 {cashFlowModel.hasAnyShift && (
@@ -5252,7 +4931,8 @@
               </div>
 
               {/* 6 компактных KPI-карточек (в стиле панели руководителя, без спарклайнов) */}
-              <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3">
+              <div className="text-xs font-semibold text-[#526985]">Показатели, {unitLabel}</div>
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3" aria-label={`Ключевые показатели, ${unitLabel}`}>
                 {[
                   {
                     title: 'Начальный остаток',
@@ -5288,7 +4968,7 @@
                     title: 'Макс. кассовый разрыв',
                     val: cashFlowModel.hasGap
                       ? formatDemoValue(cashFlowModel.maxFundingNeed, displayUnit)
-                      : '0',
+                      : formatDemoValue(0, displayUnit),
                     sub: cashFlowModel.hasGap
                       ? `Первый: ${formatRuDateFull(cashFlowModel.firstGapDate)}`
                       : 'Разрывов нет',
@@ -5297,14 +4977,12 @@
                 ].map((k) => (
                   <div
                     key={k.title}
-                    className={`bg-white border rounded-sm p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] h-full min-w-0 ${
-                      k.tone === 'negative' ? 'border-[#FCA5A5] bg-[#FEF2F2]/40' : 'border-[#E2E8F0]'
-                    }`}
+                    className="cash-kpi border p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] h-full min-w-0"
                   >
-                    <div className="text-xs font-medium text-[#64748B] leading-snug">{k.title}</div>
+                    <div className="text-xs font-medium text-[#526985] leading-snug">{k.title}</div>
                     <div
                       className={`text-lg sm:text-xl font-bold tracking-tight tabular-nums leading-tight my-1.5 ${
-                        k.tone === 'negative' ? 'text-[#B91C1C]' : 'text-[#0F172A]'
+                        k.tone === 'negative' ? 'text-[#B91C1C]' : 'text-[#102349]'
                       }`}
                     >
                       {k.val}
@@ -5314,8 +4992,8 @@
                         k.tone === 'negative'
                           ? 'text-[#B91C1C]'
                           : k.tone === 'positive'
-                          ? 'text-[#15803D]'
-                          : 'text-[#64748B]'
+                          ? 'text-[#07566A]'
+                          : 'text-[#526985]'
                       }`}
                     >
                       {k.sub}
@@ -5338,7 +5016,7 @@
                   <button
                     type="button"
                     onClick={() => setCashHorizonDays(cashFlowModel.recommendedHorizonForGap)}
-                    className="px-3 py-1.5 bg-white hover:bg-[#FEF3C7] border border-[#F59E0B]/60 text-xs font-semibold text-[#92400E] rounded-sm shrink-0 self-start sm:self-auto transition-colors"
+                    className="px-3 py-1.5 bg-white hover:bg-[#DCE8F2] border border-[#DCE8F2] text-xs font-semibold text-[#16469A] rounded-sm shrink-0 self-start sm:self-auto transition-colors"
                   >
                     {cashFlowModel.recommendedHorizonForGap === 30 ? 'Показать 30 дней' : 'Показать весь период'}
                   </button>
@@ -5363,117 +5041,42 @@
                 </div>
               )}
 
-              {/* Аналитический блок 70/30: график прогноза ликвидности и компактное резюме риска */}
-              <div className="grid grid-cols-1 lg:grid-cols-10 gap-4 items-stretch">
-                <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-sm p-3.5 sm:p-4">
-                  <CashFlowLiquiditySvgChart
-                    days={cashFlowModel.days}
-                    unit={displayUnit}
-                  />
-                </div>
-
-                <aside
-                  className={`lg:col-span-3 border rounded-sm p-4 flex flex-col justify-between gap-4 ${
-                    cashFlowModel.hasGap
-                      ? 'bg-[#FEF2F2]/75 border-[#FCA5A5]'
-                      : 'bg-white border-[#E2E8F0]'
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E2E8F0]">
-                      <h3 className="text-sm font-semibold text-[#0F172A]">Резюме ликвидности</h3>
-                      {cashFlowModel.hasGap ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-semibold shrink-0">
-                          <Icons.AlertTriangle className="w-3 h-3" />
-                          Риск разрыва
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-[#DCFCE7] text-[#15803D] text-[11px] font-semibold shrink-0">
-                          <Icons.CheckCircle2 className="w-3 h-3" />
-                          Устойчиво
-                        </span>
-                      )}
-                    </div>
-
-                    {cashFlowModel.hasGap ? (
-                      <div className="space-y-3 text-xs">
-                        <p className="text-[#7F1D1D] leading-relaxed">
-                          При текущем графике платежей прогнозируется дефицит денежных средств.
-                        </p>
-
-                        <dl className="space-y-2.5 pt-1 tabular-nums">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <dt className="text-[#7F1D1D]/80">Дата первого разрыва</dt>
-                            <dd className="font-bold text-[#991B1B]">
-                              {formatRuDateFull(cashFlowModel.firstGapDate)}
-                            </dd>
-                          </div>
-                          <div className="flex items-baseline justify-between gap-2">
-                            <dt className="text-[#7F1D1D]/80">Потребность в финансировании</dt>
-                            <dd className="font-bold text-[#991B1B]">
-                              {formatDemoMoney(cashFlowModel.maxFundingNeed, displayUnit)}
-                            </dd>
-                          </div>
-                          <div className="flex items-baseline justify-between gap-2">
-                            <dt className="text-[#7F1D1D]/80">Продолжительность</dt>
-                            <dd className="font-semibold text-[#991B1B]">
-                              {cashFlowModel.gapDaysCount} дн.
-                            </dd>
-                          </div>
-                          <div className="pt-2 border-t border-[#FECACA]">
-                            <dt className="text-[#7F1D1D]/80 mb-1">Периоды отрицательного остатка</dt>
-                            <dd className="font-medium text-[#991B1B] leading-snug">
-                              {cashFlowModel.gapPeriods
-                                .map((p) =>
-                                  p.start === p.end
-                                    ? `${formatRuDateShort(p.start)} (1 дн.)`
-                                    : `${formatRuDateShort(p.start)} — ${formatRuDateShort(p.end)} (${p.days} дн.)`
-                                )
-                                .join('; ')}
-                            </dd>
-                          </div>
-                        </dl>
-                      </div>
-                    ) : (
-                      <div className="space-y-3 text-xs">
-                        <p className="text-[#334155] leading-relaxed font-medium">
-                          Кассовые разрывы не прогнозируются.
-                        </p>
-                        <p className="text-[#64748B] leading-relaxed">
-                          Остаток денежных средств сохраняется положительным на выбранном горизонте ({cashFlowModel.horizonDays} дн.).
-                        </p>
-                        <dl className="space-y-2 pt-2 border-t border-[#E2E8F0] tabular-nums">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <dt className="text-[#64748B]">Дата минимального остатка</dt>
-                            <dd className="font-semibold text-[#0F172A]">
-                              {formatRuDateFull(cashFlowModel.minBalanceDate)}
-                            </dd>
-                          </div>
-                          <div className="flex items-baseline justify-between gap-2">
-                            <dt className="text-[#64748B]">Дней с дефицитом</dt>
-                            <dd className="font-semibold text-[#15803D]">0 дн.</dd>
-                          </div>
-                          <div className="flex items-baseline justify-between gap-2">
-                            <dt className="text-[#64748B]">Сценарий прогноза</dt>
-                            <dd className="font-semibold text-[#334155]">
-                              {cashFlowModel.hasAnyShift ? 'Изменён пользователем' : 'Исходный'}
-                            </dd>
-                          </div>
-                        </dl>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-2.5 border-t border-[#E2E8F0]/80 text-[11px] text-[#64748B] leading-snug">
-                    Изменение дат в платёжном календаре ниже мгновенно пересчитывает остатки и зону риска.
-                  </div>
-                </aside>
+              {/* График и резюме на всю ширину */}
+              <div className="cash-panel p-4 sm:p-5">
+                <CashFlowLiquiditySvgChart days={cashFlowModel.days} unit={displayUnit} />
               </div>
+              <aside className={`cash-panel cash-summary p-4 sm:p-5 ${cashFlowModel.hasGap ? 'is-risk' : ''}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h3 className="text-sm font-semibold text-[#102349]">Резюме ликвидности</h3>
+                  {cashFlowModel.hasGap ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#FEF2F2] text-[#B91C1C] text-xs font-semibold"><Icons.AlertTriangle className="w-3.5 h-3.5" />Прогнозируется кассовый разрыв</span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#DDF4F3] text-[#07566A] text-xs font-semibold"><Icons.CheckCircle2 className="w-3.5 h-3.5" />Кассовых разрывов нет</span>
+                  )}
+                </div>
+                {cashFlowModel.hasGap ? (
+                  <dl className="text-xs tabular-nums">
+                    <div><dt>Первый разрыв</dt><dd>{formatRuDateFull(cashFlowModel.firstGapDate)}</dd></div>
+                    <div><dt>Максимальная потребность в финансировании</dt><dd>{formatDemoMoney(cashFlowModel.maxFundingNeed, displayUnit)}</dd></div>
+                    <div><dt>Дней с отрицательным остатком</dt><dd>{cashFlowModel.gapDaysCount} дн.</dd></div>
+                    <div><dt>Периоды отрицательных остатков</dt><dd>{cashFlowModel.gapPeriods.map((p) => p.start === p.end ? `${formatRuDateShort(p.start)} (1 дн.)` : `${formatRuDateShort(p.start)} — ${formatRuDateShort(p.end)} (${p.days} дн.)`).join('; ')}</dd></div>
+                  </dl>
+                ) : (
+                  <dl className="text-xs tabular-nums">
+                    <div><dt>Минимальный остаток</dt><dd>{formatDemoMoney(cashFlowModel.minBalance, displayUnit)}</dd></div>
+                    <div><dt>Дата минимального остатка</dt><dd>{formatRuDateFull(cashFlowModel.minBalanceDate)}</dd></div>
+                    <div><dt>Дней с дефицитом</dt><dd>0 дн.</dd></div>
+                    <div><dt>Сценарий прогноза</dt><dd>{cashFlowModel.hasAnyShift ? 'Изменён пользователем' : 'Исходный'}</dd></div>
+                  </dl>
+                )}
+                <p className="mt-4 text-[11px] text-[#526985]">Изменение дат в платёжном календаре пересчитывает остатки и зону риска.</p>
+              </aside>
+
 
               {/* Интерактивный платёжный календарь */}
-              <div className="bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5 space-y-4">
+              <div className="cash-panel cash-calendar p-4 sm:p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h3 className="text-sm font-semibold text-[#0F172A]">
+                  <h3 className="text-sm font-semibold text-[#102349]">
                     Платёжный календарь (
                     {cashHorizonDays < CASHFLOW_HORIZON_DAYS
                       ? `${cashFlowModel.visibleOps.length} из ${cashFlowModel.ops.length} операций`
@@ -5481,7 +5084,7 @@
                     )
                   </h3>
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex items-center gap-1 bg-[#F1F5F9] p-1 rounded-sm" role="group" aria-label="Фильтр операций">
+                    <div className="inline-flex items-center gap-1 bg-[#F5F8FC] p-1 rounded-sm" role="group" aria-label="Фильтр операций">
                       {[
                         { id: 'all', label: 'Все' },
                         { id: 'inflow', label: 'Поступления' },
@@ -5491,10 +5094,11 @@
                           key={f.id}
                           type="button"
                           onClick={() => setCashTypeFilter(f.id)}
+                          aria-pressed={cashTypeFilter === f.id}
                           className={`px-2.5 py-1 text-xs font-semibold rounded-sm transition-colors ${
                             cashTypeFilter === f.id
-                              ? 'bg-white text-[#0F172A] shadow-xs'
-                              : 'text-[#64748B] hover:text-[#0F172A]'
+                              ? 'bg-white text-[#102349] shadow-xs'
+                              : 'text-[#526985] hover:text-[#102349]'
                           }`}
                         >
                           {f.label}
@@ -5508,15 +5112,15 @@
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-[#CBD5E1] text-[#64748B] text-[11px] uppercase tracking-wider bg-[#F8FAFC]">
+                      <tr className="border-b border-[#DCE8F2] text-[#526985] text-[11px] uppercase tracking-wider bg-[#F5F8FC]">
                         <th className="py-2.5 px-3 font-semibold">Операция и категория</th>
                         <th className="py-2.5 px-3 font-semibold">Тип</th>
-                        <th className="py-2.5 px-3 text-right font-semibold">Сумма</th>
+                        <th className="py-2.5 px-3 text-right font-semibold">Сумма ({unitLabel})</th>
                         <th className="py-2.5 px-3 font-semibold">Планируемая дата</th>
                         <th className="py-2.5 px-3 text-right font-semibold">Перенос даты</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
+                    <tbody className="divide-y divide-[#DCE8F2]">
                       {cashFlowModel.visibleOps
                         .filter((op) => cashTypeFilter === 'all' || op.type === cashTypeFilter)
                         .map((op) => {
@@ -5524,10 +5128,10 @@
                           return (
                             <tr
                               key={op.id}
-                              className={!op.inFullHorizon ? 'bg-[#FFFBEB]/60' : 'hover:bg-[#F8FAFC]/80'}
+                              className={!op.inFullHorizon ? 'bg-[#FFFBEB]/60' : 'hover:bg-[#F5F8FC]/80'}
                             >
                               <td className="py-2.5 px-3">
-                                <div className="font-medium text-[#0F172A] flex flex-wrap items-center gap-2">
+                                <div className="font-medium text-[#102349] flex flex-wrap items-center gap-2">
                                   <span>{op.titleRu}</span>
                                   {!op.inFullHorizon && (
                                     <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-[#FEF3C7] text-[#92400E] rounded-sm">
@@ -5535,14 +5139,14 @@
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[11px] text-[#64748B] mt-0.5">{op.categoryRu}</div>
+                                <div className="text-[11px] text-[#526985] mt-0.5">{op.categoryRu}</div>
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap">
                                 <span
                                   className={`inline-block px-2 py-0.5 rounded-sm text-[11px] font-semibold ${
                                     isInflow
-                                      ? 'bg-[#CCFBF1] text-[#0F766E]'
-                                      : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                      ? 'bg-[#DDF4F3] text-[#07566A]'
+                                      : 'bg-[#DCE8F2] text-[#16469A]'
                                   }`}
                                 >
                                   {isInflow ? 'Поступление' : 'Платёж'}
@@ -5550,7 +5154,7 @@
                               </td>
                               <td
                                 className={`py-2.5 px-3 text-right font-semibold tabular-nums whitespace-nowrap ${
-                                  isInflow ? 'text-[#0F766E]' : 'text-[#B91C1C]'
+                                  isInflow ? 'text-[#07566A]' : 'text-[#16469A]'
                                 }`}
                               >
                                 {formatDemoValue(isInflow ? op.amount : -op.amount, displayUnit, { showSign: true })}
@@ -5562,10 +5166,10 @@
                                     value={op.effectiveDate}
                                     onChange={(e) => setOperationDate(op.id, e.target.value)}
                                     aria-label={`Дата операции ${op.titleRu}`}
-                                    className="px-2 py-1 bg-[#F8FAFC] border border-[#CBD5E1] rounded-sm text-xs font-medium text-[#0F172A] tabular-nums"
+                                    className="px-2 py-1 bg-[#F5F8FC] border border-[#DCE8F2] rounded-sm text-xs font-medium text-[#102349] tabular-nums"
                                   />
                                   {op.shiftDays !== 0 && (
-                                    <span className="text-[11px] font-semibold text-[#2B4C7E] tabular-nums">
+                                    <span className="text-[11px] font-semibold text-[#16469A] tabular-nums">
                                       {op.shiftDays > 0 ? `+${op.shiftDays}` : op.shiftDays} дн.
                                     </span>
                                   )}
@@ -5576,28 +5180,28 @@
                                   <button
                                     type="button"
                                     onClick={() => shiftOperationByDays(op, -7)}
-                                    className="px-2 py-1 bg-[#F8FAFC] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[11px] font-semibold text-[#334155] rounded-sm"
+                                    className="px-2 py-1 bg-[#F5F8FC] hover:bg-[#DCE8F2] border border-[#DCE8F2] text-[11px] font-semibold text-[#334155] rounded-sm"
                                   >
                                     −7д
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => shiftOperationByDays(op, -1)}
-                                    className="px-2 py-1 bg-[#F8FAFC] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[11px] font-semibold text-[#334155] rounded-sm"
+                                    className="px-2 py-1 bg-[#F5F8FC] hover:bg-[#DCE8F2] border border-[#DCE8F2] text-[11px] font-semibold text-[#334155] rounded-sm"
                                   >
                                     −1д
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => shiftOperationByDays(op, 1)}
-                                    className="px-2 py-1 bg-[#F8FAFC] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[11px] font-semibold text-[#334155] rounded-sm"
+                                    className="px-2 py-1 bg-[#F5F8FC] hover:bg-[#DCE8F2] border border-[#DCE8F2] text-[11px] font-semibold text-[#334155] rounded-sm"
                                   >
                                     +1д
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => shiftOperationByDays(op, 7)}
-                                    className="px-2 py-1 bg-[#F8FAFC] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[11px] font-semibold text-[#334155] rounded-sm"
+                                    className="px-2 py-1 bg-[#F5F8FC] hover:bg-[#DCE8F2] border border-[#DCE8F2] text-[11px] font-semibold text-[#334155] rounded-sm"
                                   >
                                     +7д
                                   </button>
@@ -5607,7 +5211,7 @@
                                       onClick={() => setOperationDate(op.id, op.baseDate)}
                                       title="Вернуть исходную дату"
                                       aria-label="Вернуть исходную дату"
-                                      className="p-1 text-[#64748B] hover:text-[#0F172A]"
+                                      className="p-1 text-[#526985] hover:text-[#102349]"
                                     >
                                       <Icons.RotateCcw className="w-3.5 h-3.5" />
                                     </button>
@@ -5633,22 +5237,22 @@
                           className={`p-3.5 rounded-sm border space-y-2.5 ${
                             !op.inFullHorizon
                               ? 'bg-[#FFFBEB]/60 border-[#FCD34D]'
-                              : 'bg-[#F8FAFC]/60 border-[#E2E8F0]'
+                              : 'bg-[#F5F8FC]/60 border-[#DCE8F2]'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#0F172A] leading-snug">
+                              <div className="text-xs font-semibold text-[#102349] leading-snug">
                                 {op.titleRu}
                               </div>
-                              <div className="text-[11px] text-[#64748B] mt-0.5">{op.categoryRu}</div>
+                              <div className="text-[11px] text-[#526985] mt-0.5">{op.categoryRu}</div>
                             </div>
                             <div
                               className={`text-sm font-bold tabular-nums shrink-0 ${
-                                isInflow ? 'text-[#0F766E]' : 'text-[#B91C1C]'
+                                isInflow ? 'text-[#07566A]' : 'text-[#16469A]'
                               }`}
                             >
-                              {formatDemoValue(isInflow ? op.amount : -op.amount, displayUnit, { showSign: true })}
+                              {formatDemoValue(isInflow ? op.amount : -op.amount, displayUnit, { showSign: true })} {unitLabel}
                             </div>
                           </div>
 
@@ -5657,8 +5261,8 @@
                               <span
                                 className={`px-2 py-0.5 rounded-sm text-[10px] font-semibold ${
                                   isInflow
-                                    ? 'bg-[#CCFBF1] text-[#0F766E]'
-                                    : 'bg-[#FEE2E2] text-[#B91C1C]'
+                                    ? 'bg-[#DDF4F3] text-[#07566A]'
+                                    : 'bg-[#DCE8F2] text-[#16469A]'
                                 }`}
                               >
                                 {isInflow ? 'Поступление' : 'Платёж'}
@@ -5669,7 +5273,7 @@
                                 </span>
                               )}
                               {op.shiftDays !== 0 && (
-                                <span className="text-[11px] font-semibold text-[#2B4C7E] tabular-nums">
+                                <span className="text-[11px] font-semibold text-[#16469A] tabular-nums">
                                   {op.shiftDays > 0 ? `+${op.shiftDays}` : op.shiftDays} дн.
                                 </span>
                               )}
@@ -5680,7 +5284,7 @@
                               value={op.effectiveDate}
                               onChange={(e) => setOperationDate(op.id, e.target.value)}
                               aria-label={`Дата операции ${op.titleRu}`}
-                              className="px-2 py-1.5 bg-white border border-[#CBD5E1] rounded-sm text-xs font-medium text-[#0F172A] tabular-nums"
+                              className="px-2 py-1.5 bg-white border border-[#DCE8F2] rounded-sm text-xs font-medium text-[#102349] tabular-nums"
                             />
                           </div>
 
@@ -5695,12 +5299,13 @@
                                 key={btn.d}
                                 type="button"
                                 onClick={() => shiftOperationByDays(op, btn.d)}
-                                className="py-2 bg-white hover:bg-[#E2E8F0] border border-[#CBD5E1] text-xs font-semibold text-[#334155] rounded-sm"
+                                className="py-2 bg-white hover:bg-[#DCE8F2] border border-[#DCE8F2] text-xs font-semibold text-[#334155] rounded-sm"
                               >
                                 {btn.label}
                               </button>
                             ))}
                           </div>
+                          {op.shiftDays !== 0 && <button type="button" onClick={() => setOperationDate(op.id, op.baseDate)} className="px-2.5 py-2 bg-white border border-[#DCE8F2] text-xs font-semibold text-[#16469A] rounded-sm">Вернуть исходную дату</button>}
                         </div>
                       );
                     })}
@@ -5710,306 +5315,94 @@
           )}
 
           {subTab === 'scenario' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* Левая колонка: управляемые параметры */}
-              <div className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5 space-y-5">
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E2E8F0]">
-                  <h3 className="text-sm font-semibold text-[#0F172A]">Параметры сценария</h3>
-                  {scenarioModel.isModified && (
-                    <button
-                      type="button"
-                      onClick={() => applyScenarioPreset('base')}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-[#0F172A] transition-colors"
-                    >
-                      <Icons.RotateCcw className="w-3.5 h-3.5" />
-                      Сбросить
-                    </button>
-                  )}
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#DCE8F2]">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="inline-flex flex-wrap gap-1 bg-[#DCE8F2]/70 p-1 rounded-sm" role="group" aria-label="Готовые сценарии">
+                    {[{id:'base',label:'Базовый'},{id:'optimistic',label:'Оптимистичный'},{id:'stress',label:'Стрессовый'}].map((p) => (
+                      <button key={p.id} type="button" aria-pressed={activeScenarioPreset === p.id} onClick={() => applyScenarioPreset(p.id)} className="px-2.5 py-1.5 text-xs font-semibold text-[#526985] rounded-sm transition-colors">{p.label}</button>
+                    ))}
+                  </div>
+                  {!activeScenarioPreset && <span className="text-xs font-semibold text-[#07566A]">Пользовательский сценарий</span>}
+                  <div className="inline-flex gap-1 bg-white p-1 border border-[#DCE8F2] rounded-sm" role="group" aria-label="Единицы измерения">
+                    {[{id:'ths',label:'тыс. ₽'},{id:'mln',label:'млн ₽'}].map((u) => <button key={u.id} type="button" aria-pressed={displayUnit === u.id} onClick={() => setDisplayUnit(u.id)} className="px-2.5 py-1.5 text-xs font-semibold text-[#526985] rounded-sm transition-colors">{u.label}</button>)}
+                  </div>
                 </div>
-
-                {/* Готовые сценарии */}
-                <div className="grid grid-cols-3 gap-1.5 bg-[#F1F5F9] p-1 rounded-sm">
-                  {[
-                    { id: 'base', label: 'Базовый' },
-                    { id: 'optimistic', label: 'Оптимистичный' },
-                    { id: 'stress', label: 'Стрессовый' },
-                  ].map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => applyScenarioPreset(p.id)}
-                      className={`py-1.5 px-2 text-xs font-semibold rounded-sm transition-colors ${
-                        scenario.activePreset === p.id
-                          ? 'bg-[#1E293B] text-white'
-                          : 'text-[#475569] hover:text-[#0F172A] hover:bg-white/60'
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Основные драйверы: ползунки с 0% по центру + точный ручной ввод */}
-                <div className="space-y-4">
-                  {[
-                    {
-                      key: 'volumeDeltaPct',
-                      label: 'Изменение объёма продаж',
-                      min: -30,
-                      max: 30,
-                      baseVal: 0,
-                      unit: '%',
-                      numericVal: scenarioModel.params.volPct,
-                    },
-                    {
-                      key: 'priceDeltaPct',
-                      label: 'Изменение цены реализации',
-                      min: -25,
-                      max: 25,
-                      baseVal: 0,
-                      unit: '%',
-                      numericVal: scenarioModel.params.pricePct,
-                    },
-                    {
-                      key: 'cogsDeltaPct',
-                      label: 'Изменение удельной себестоимости',
-                      min: -25,
-                      max: 25,
-                      baseVal: 0,
-                      unit: '%',
-                      numericVal: scenarioModel.params.cogsPct,
-                    },
-                    {
-                      key: 'opexDeltaPct',
-                      label: 'Изменение операционных расходов',
-                      min: -25,
-                      max: 25,
-                      baseVal: 0,
-                      unit: '%',
-                      numericVal: scenarioModel.params.opexPct,
-                    },
-                    {
-                      key: 'fxRate',
-                      label: 'Валютный курс',
-                      min: 60,
-                      max: 120,
-                      baseVal: 90,
-                      unit: '₽/$',
-                      numericVal: scenarioModel.params.fxVal,
-                    },
-                  ].map((s) => {
-                    const isBase = s.numericVal === s.baseVal;
-                    return (
-                      <div key={s.key} className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <label htmlFor={`sc-input-${s.key}`} className="text-xs font-medium text-[#0F172A]">
-                            {s.label}
-                          </label>
-                          <div className="inline-flex items-center gap-1 shrink-0">
-                            <input
-                              id={`sc-input-${s.key}`}
-                              type="number"
-                              min={s.min}
-                              max={s.max}
-                              step={1}
-                              value={scenario[s.key] ?? s.baseVal}
-                              onChange={(e) => updateScenarioField(s.key, e.target.value, s.min, s.max, s.baseVal)}
-                              onBlur={() => blurScenarioField(s.key, s.min, s.max, s.baseVal)}
-                              className={`w-16 px-2 py-1 text-right text-xs font-bold tabular-nums rounded-sm border bg-[#F8FAFC] focus:outline-none focus:border-[#2B4C7E] ${
-                                isBase ? 'text-[#475569] border-[#CBD5E1]' : 'text-[#1E3A5F] border-[#2B4C7E]/50'
-                              }`}
-                            />
-                            <span className="text-xs font-medium text-[#64748B] w-7">{s.unit}</span>
-                          </div>
-                        </div>
-                        <input
-                          type="range"
-                          min={s.min}
-                          max={s.max}
-                          step={1}
-                          value={s.numericVal}
-                          onChange={(e) =>
-                            setScenario((prev) => ({
-                              ...prev,
-                              activePreset: 'custom',
-                              [s.key]: Number(e.target.value),
-                            }))
-                          }
-                          aria-label={s.label}
-                          className="w-full accent-[#2B4C7E] cursor-pointer"
-                        />
-                        <div className="flex justify-between text-[10px] text-[#94A3B8] tabular-nums select-none">
-                          <span>{s.min > 0 ? `${s.min}` : `${s.min}%`}</span>
-                          <span className="font-medium text-[#64748B]">
-                            {s.baseVal === 0 ? '0%' : `${s.baseVal} ₽/$`}
-                          </span>
-                          <span>{s.max > 0 && s.baseVal === 0 ? `+${s.max}%` : `${s.max}`}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Раскрываемый блок «Дополнительные параметры» */}
-                <div className="pt-3 border-t border-[#E2E8F0]">
-                  <button
-                    type="button"
-                    onClick={() => setShowScenarioAdvanced((v) => !v)}
-                    className="w-full flex items-center justify-between text-xs font-semibold text-[#475569] hover:text-[#0F172A] py-1 transition-colors"
-                  >
-                    <span>
-                      Дополнительные параметры (налог {scenarioModel.params.taxRatePct}%)
-                    </span>
-                    {showScenarioAdvanced ? (
-                      <Icons.ChevronUp className="w-4 h-4 text-[#64748B]" />
-                    ) : (
-                      <Icons.ChevronDown className="w-4 h-4 text-[#64748B]" />
-                    )}
-                  </button>
-
-                  {showScenarioAdvanced && (
-                    <div className="mt-3 pt-3 border-t border-[#F1F5F9] space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-[#0F172A]">Ставка налога на прибыль</span>
-                        <div className="flex items-center gap-1.5">
-                          {[25, 20, 15, 0].map((rate) => (
-                            <button
-                              key={rate}
-                              type="button"
-                              onClick={() => setScenario((prev) => ({ ...prev, taxRatePct: rate }))}
-                              className={`px-2.5 py-1 text-xs font-semibold rounded-sm border tabular-nums transition-colors ${
-                                scenarioModel.params.taxRatePct === rate
-                                  ? 'bg-[#2B4C7E] text-white border-[#2B4C7E]'
-                                  : 'bg-[#F8FAFC] text-[#475569] border-[#CBD5E1] hover:text-[#0F172A]'
-                              }`}
-                            >
-                              {rate}%
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-sm text-[11px] text-[#64748B] leading-relaxed space-y-1">
-                        <p>• Базовый валютный курс: 90 ₽/$, доля валютозависимых затрат в себестоимости: 35%.</p>
-                        <p>• Изменение объёма продаж пропорционально влияет на выручку и переменную себестоимость.</p>
-                        <p>• По умолчанию применяется ставка налога на прибыль 25% (ОСНО); при убытке налог равен 0.</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <button type="button" onClick={() => applyScenarioPreset('base')} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#DCE8F2] border border-[#DCE8F2] text-[#16469A] text-xs font-semibold rounded-sm"><Icons.RotateCcw className="w-3.5 h-3.5" />Сбросить к базовому</button>
               </div>
 
-              {/* Правая колонка: сравнительная таблица и факторный анализ EBITDA (Waterfall) */}
-              <div className="lg:col-span-7 space-y-5">
-                <div className="bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-[#0F172A]">
-                      Сравнение базового и сценарного прогноза (год)
-                    </h3>
+              <div className="text-xs font-semibold text-[#526985]">Сценарные показатели, {unitLabel}</div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label={`Показатели сценария, ${unitLabel}`}>
+                {scenarioModel.comparisonRows.filter((r) => ['rev','gp','ebitda','np'].includes(r.id)).map((r) => {
+                  const diff = r.sim-r.base, pct = r.base !== 0 ? diff / Math.abs(r.base) * 100 : null;
+                  return <div key={r.id} className="scenario-kpi p-3.5 sm:p-4 flex flex-col justify-between min-h-[120px] min-w-0" data-scenario-kpi={r.id} aria-label={`${r.label}: сценарий ${formatRub(r.sim)}, база ${formatRub(r.base)}`}>
+                    <div className="text-xs font-medium text-[#526985]">{r.label}</div>
+                    <div className={`text-lg sm:text-xl font-bold tabular-nums my-2 ${r.id !== 'rev' && r.sim < 0 ? 'text-[#B91C1C]' : 'text-[#102349]'}`}>{formatScenarioValue(r.sim,displayUnit)}</div>
+                    <div className="text-[11px] text-[#526985] tabular-nums leading-relaxed">База: {formatScenarioValue(r.base,displayUnit)}<br /><span className={pct === null || diff === 0 ? 'text-[#526985]' : diff > 0 ? 'text-[#07566A]' : 'text-[#16469A]'}>{pct === null ? 'Отклонение: —' : `${diff > 0 ? '+' : diff < 0 ? '−' : ''}${formatNum(Math.abs(pct),1)}% к базе`}</span></div>
+                  </div>;
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div className="scenario-panel lg:col-span-4 p-4 sm:p-5 space-y-4">
+                  <h3 className="text-sm font-semibold text-[#102349]">Параметры сценария</h3>
+                  <div className="space-y-4">
+                    {[
+                      {key:'volumeDeltaPct',label:'Изменение объёма продаж',min:-30,max:30,baseVal:0,unit:'%',numericVal:scenarioModel.params.volPct},
+                      {key:'priceDeltaPct',label:'Изменение цены реализации',min:-25,max:25,baseVal:0,unit:'%',numericVal:scenarioModel.params.pricePct},
+                      {key:'cogsDeltaPct',label:'Изменение удельной себестоимости',min:-25,max:25,baseVal:0,unit:'%',numericVal:scenarioModel.params.cogsPct},
+                      {key:'opexDeltaPct',label:'Изменение операционных расходов',min:-25,max:25,baseVal:0,unit:'%',numericVal:scenarioModel.params.opexPct},
+                      {key:'fxRate',label:'Валютный курс',min:60,max:120,baseVal:90,unit:'₽/$',numericVal:scenarioModel.params.fxVal},
+                    ].map((s) => {
+                      const current = (s.numericVal-s.min)/(s.max-s.min)*100, base = (s.baseVal-s.min)/(s.max-s.min)*100;
+                      return <div key={s.key} className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <label htmlFor={`sc-input-${s.key}`} className="text-xs font-medium text-[#102349]">{s.label}</label>
+                          <div className="inline-flex items-center gap-1 shrink-0"><input id={`sc-input-${s.key}`} type="number" min={s.min} max={s.max} step={1} value={scenario[s.key] ?? s.baseVal} onChange={(e) => updateScenarioField(s.key,e.target.value,s.min,s.max,s.baseVal)} onBlur={() => blurScenarioField(s.key,s.min,s.max,s.baseVal)} className="w-16 px-2 py-1 text-right text-xs font-semibold tabular-nums rounded-sm" /><span className="text-xs text-[#526985] w-7">{s.unit}</span></div>
+                        </div>
+                        <div className="scenario-range-wrap" style={{'--range-start':`${Math.min(current,base)}%`,'--range-end':`${Math.max(current,base)}%`}}><input type="range" min={s.min} max={s.max} step={1} value={s.numericVal} onChange={(e) => setScenario((prev) => ({...prev,activePreset:'custom',[s.key]:Number(e.target.value)}))} aria-label={s.label} /></div>
+                        <div className="flex justify-between text-[10px] text-[#526985] tabular-nums"><span>{s.min}{s.unit}</span><span>База: {s.baseVal} {s.unit}</span><span>{s.max > 0 && s.baseVal === 0 ? '+' : ''}{s.max}{s.unit}</span></div>
+                      </div>;
+                    })}
                   </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[500px] text-left border-collapse text-xs">
-                      <thead>
-                        <tr className="border-b border-[#CBD5E1] text-[#64748B] text-[11px] uppercase tracking-wider bg-[#F8FAFC]">
-                          <th className="py-2.5 px-3 font-semibold">Показатель</th>
-                          <th className="py-2.5 px-3 text-right font-semibold">База</th>
-                          <th className="py-2.5 px-3 text-right font-semibold">Сценарий</th>
-                          <th className="py-2.5 px-3 text-right font-semibold">Отклонение</th>
-                          <th className="py-2.5 px-3 text-right font-semibold">Откл., % / п.п.</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#E2E8F0] tabular-nums">
-                        {scenarioModel.comparisonRows.map((row) => {
-                          const diff = row.sim - row.base;
-                          const diffPct = row.base !== 0 ? (diff / Math.abs(row.base)) * 100 : 0;
-                          const isZero = Math.abs(diff) < (row.isPercent ? 0.05 : 1);
-
-                          let status = 'neutral';
-                          if (!isZero && row.polarity === 'higher') {
-                            status = diff > 0 ? 'favorable' : 'unfavorable';
-                          } else if (!isZero && row.polarity === 'lower') {
-                            status = diff < 0 ? 'favorable' : 'unfavorable';
-                          }
-
-                          const badgeCls =
-                            status === 'favorable'
-                              ? 'bg-[#DCFCE7] text-[#15803D]'
-                              : status === 'unfavorable'
-                              ? 'bg-[#FEE2E2] text-[#B91C1C]'
-                              : 'bg-[#F1F5F9] text-[#64748B]';
-
-                          const textCls =
-                            status === 'favorable'
-                              ? 'text-[#15803D]'
-                              : status === 'unfavorable'
-                              ? 'text-[#B91C1C]'
-                              : 'text-[#64748B]';
-
-                          const formattedBase = row.isPercent
-                            ? `${formatNum(row.base, 1)}%`
-                            : formatDemoValue(row.base, displayUnit);
-                          const formattedSim = row.isPercent
-                            ? `${formatNum(row.sim, 1)}%`
-                            : formatDemoValue(row.sim, displayUnit);
-                          const formattedDiff = row.isPercent
-                            ? '—'
-                            : isZero
-                            ? '0'
-                            : formatDemoValue(diff, displayUnit, { showSign: true });
-                          const formattedRel = row.isPercent
-                            ? isZero
-                              ? '0,0 п.п.'
-                              : `${diff > 0 ? '+' : '−'}${formatNum(Math.abs(diff), 1)} п.п.`
-                            : isZero
-                            ? '0,0%'
-                            : `${diffPct > 0 ? '+' : '−'}${formatNum(Math.abs(diffPct), 1)}%`;
-
-                          return (
-                            <tr
-                              key={row.id}
-                              className={
-                                row.isFinal
-                                  ? 'bg-[#F1F5F9] font-semibold'
-                                  : row.isTotal
-                                  ? 'bg-[#F8FAFC] font-semibold'
-                                  : 'hover:bg-[#F8FAFC]/70'
-                              }
-                            >
-                              <td className={`py-2.5 px-3 ${row.isPercent ? 'pl-6 text-[#64748B] italic' : 'text-[#0F172A]'}`}>
-                                {row.label}
-                              </td>
-                              <td className="py-2.5 px-3 text-right text-[#64748B] whitespace-nowrap">
-                                {formattedBase}
-                              </td>
-                              <td className="py-2.5 px-3 text-right text-[#0F172A] font-semibold whitespace-nowrap">
-                                {formattedSim}
-                              </td>
-                              <td className={`py-2.5 px-3 text-right font-medium whitespace-nowrap ${textCls}`}>
-                                {formattedDiff}
-                              </td>
-                              <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                                <span className={`inline-block px-2 py-0.5 rounded-sm text-[11px] font-semibold ${badgeCls}`}>
-                                  {formattedRel}
-                                </span>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                  <div className="pt-3 border-t border-[#DCE8F2]">
+                    <button type="button" aria-expanded={showScenarioAdvanced} onClick={() => setShowScenarioAdvanced((v) => !v)} className="w-full flex items-center justify-between gap-2 text-xs font-semibold text-[#16469A] hover:text-[#102349] py-1"><span>Дополнительные параметры (налог {scenarioModel.params.taxRatePct}%)</span>{showScenarioAdvanced ? <Icons.ChevronUp className="w-4 h-4 shrink-0" /> : <Icons.ChevronDown className="w-4 h-4 shrink-0" />}</button>
+                    {showScenarioAdvanced && <div className="mt-3 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#102349]">Ставка налога на прибыль</span><div className="flex items-center gap-1.5" role="group" aria-label="Ставка налога на прибыль">{[25,20,15,0].map((rate) => <button key={rate} type="button" aria-pressed={scenarioModel.params.taxRatePct === rate} onClick={() => setScenario((prev) => ({...prev,activePreset:'custom',taxRatePct:rate}))} className="px-2.5 py-1 text-xs font-semibold rounded-sm border border-[#DCE8F2] text-[#526985] tabular-nums">{rate}%</button>)}</div></div>
+                      <div className="p-3 bg-[#F5F8FC] border border-[#DCE8F2] rounded-sm text-[11px] text-[#526985] leading-relaxed space-y-1"><p>Базовый валютный курс: 90 ₽/$; валютозависимая доля себестоимости: 35%.</p><p>Объём продаж пропорционально влияет на выручку и переменную себестоимость.</p><p>Налог: база {DEFAULT_TAX_RATE_PCT}%, сценарий {scenarioModel.params.taxRatePct}%; при убытке налог равен 0.</p></div>
+                    </div>}
                   </div>
+                  <p className="text-[11px] text-[#526985]">Налог: база {DEFAULT_TAX_RATE_PCT}%, сценарий {scenarioModel.params.taxRatePct}%.</p>
                 </div>
+                <div className="scenario-panel lg:col-span-8 p-4 sm:p-5"><ScenarioEbitdaWaterfallChart steps={scenarioModel.waterfallSteps} unit={displayUnit} /></div>
+              </div>
 
-                <div className="bg-white border border-[#E2E8F0] rounded-sm p-4 sm:p-5">
-                  <ScenarioEbitdaWaterfallChart
-                    steps={scenarioModel.waterfallSteps}
-                    unit={displayUnit}
-                  />
-                </div>
+              <div className="scenario-panel scenario-table p-4 sm:p-5 space-y-3">
+                <h3 className="text-sm font-semibold text-[#102349]">Сравнение базового и сценарного прогноза (год)</h3>
+                <p className="text-[11px] text-[#526985]">Денежные значения: {unitLabel}; валовая маржа — в процентах.</p>
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead><tr className="border-b border-[#DCE8F2] text-[#526985] text-[11px] bg-[#F5F8FC]"><th className="py-2.5 px-3 font-semibold">Показатель</th><th className="py-2.5 px-3 text-right font-semibold">База</th><th className="py-2.5 px-3 text-right font-semibold">Сценарий</th><th className="py-2.5 px-3 text-right font-semibold">Отклонение</th><th className="py-2.5 px-3 text-right font-semibold">Откл., % / п.п.</th></tr></thead>
+                  <tbody className="divide-y divide-[#DCE8F2] tabular-nums">{scenarioModel.comparisonRows.map((row) => {
+                    const diff = row.sim-row.base, isZero = Math.abs(diff) < (row.isPercent ? .05 : 1);
+                    const diffPct = row.base !== 0 ? (diff/Math.abs(row.base))*100 : null;
+                    const tone = row.polarity === 'neutral' || isZero ? 'text-[#526985]' : diff > 0 ? 'text-[#07566A]' : 'text-[#16469A]';
+                    const base = row.isPercent ? `${formatNum(row.base,1)}%` : formatScenarioValue(row.base,displayUnit);
+                    const sim = row.isPercent ? `${formatNum(row.sim,1)}%` : formatScenarioValue(row.sim,displayUnit);
+                    const absolute = row.isPercent ? '—' : formatScenarioValue(diff,displayUnit,true);
+                    const relative = row.isPercent ? `${isZero ? '' : diff > 0 ? '+' : '−'}${formatNum(Math.abs(diff),1)} п.п.` : diffPct === null ? '—' : `${isZero ? '' : diff > 0 ? '+' : '−'}${formatNum(Math.abs(diffPct),1)}%`;
+                    return <tr key={row.id} className={row.isFinal ? 'bg-[#DCE8F2]/60' : row.isTotal ? 'bg-[#F5F8FC]' : ''}>
+                      <td className="py-2.5 px-3 text-[#102349]">{row.id === 'tax' ? <span>Налог на прибыль <span className="text-[10px] text-[#526985]">(база {DEFAULT_TAX_RATE_PCT}% · сценарий {scenarioModel.params.taxRatePct}%)</span></span> : row.label}</td>
+                      <td data-label="База" className="py-2.5 px-3 text-right text-[#526985]">{base}</td>
+                      <td data-label="Сценарий" className={`py-2.5 px-3 text-right font-semibold ${['gp','ebitda','ebit','np'].includes(row.id) && row.sim < 0 ? 'text-[#B91C1C]' : 'text-[#102349]'}`}>{sim}</td>
+                      <td data-label="Отклонение" className={`py-2.5 px-3 text-right ${tone}`}>{absolute}</td>
+                      <td data-label="Откл., % / п.п." className={`py-2.5 px-3 text-right ${tone}`}>{relative}</td>
+                    </tr>;
+                  })}</tbody>
+                </table>
               </div>
             </div>
           )}
+
 
           <div className="flex justify-end pt-2">
             <button
