@@ -9,7 +9,7 @@
   <!-- Шрифт Manrope -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -40,6 +40,7 @@
     #root:has(.dashboard-view) .home-brand-caption, #root:has(.dashboard-view) .home-nav-button { color: #526985; }
     #root:has(.dashboard-view) .home-nav-button span:first-child { color: #07566A; }
     #root:has(.dashboard-view) .home-nav-button[aria-current=page] { background: #DCE8F2; color: #16469A; }
+    #root:has(.experience-view) .home-nav-button[aria-current=page] { background: #DCE8F2; color: #16469A; border-color: #DCE8F2; }
     #root:has(.dashboard-view) .home-header-action { background: #16469A; color: #FFFFFF; }
     .dashboard-view { color: #102349; }
     .dashboard-view .dashboard-header { border-color: #DCE8F2; }
@@ -47,11 +48,19 @@
     .dashboard-view .dashboard-header h2 { color: #102349; }
     .dashboard-view .dashboard-header button { color: #526985; }
     .dashboard-view .dashboard-header button[aria-pressed=true] { background: #16469A; color: #FFFFFF; }
+    .dashboard-view .dashboard-header .dashboard-tabs button:not([aria-pressed=true]) { background: #FFFFFF; }
+    .dashboard-view .dashboard-header .dashboard-tabs button:not([aria-pressed=true]):hover { background: #DCE8F2; color: #102349; }
+    .experience-view .dashboard-header .dashboard-tabs { background: #FFFFFF; border-color: #DCE8F2; }
+    .experience-view .dashboard-header .dashboard-tabs button:not([aria-pressed=true]) { background: #FFFFFF; color: #526985; }
+    .experience-view .dashboard-header .dashboard-tabs button:not([aria-pressed=true]):hover { background: #DCE8F2; color: #102349; }
+    .experience-view .dashboard-header .dashboard-tabs button[aria-pressed=true] { background: #16469A; color: #FFFFFF; }
+    .experience-view .dashboard-header .dashboard-tabs button:focus-visible { outline: 3px solid #0799A5; outline-offset: 3px; }
     .dashboard-view .dashboard-header [role=group], .dashboard-view .dashboard-header .dashboard-tabs { background: #FFFFFF; border-color: #DCE8F2; }
     .dashboard-view button:focus-visible, .dashboard-view summary:focus-visible, .dashboard-view [role=button]:focus-visible { outline: 3px solid #0799A5; outline-offset: 3px; }
     .dashboard-view svg [role=button]:focus-visible { outline: none; }
     .dashboard-view svg [role=button]:focus-visible > rect:first-child { fill: #0799A5; fill-opacity: .15; stroke: #07566A; stroke-width: 2px; }
-    .dashboard-view .dashboard-card { border-radius: 12px; background: #DDF4F3; background: color-mix(in srgb, #DDF4F3 30%, #FFFFFF); }
+    .dashboard-view .dashboard-card { border-radius: 12px; background: #FFFFFF; }
+    .dashboard-view .dashboard-kpi { background: linear-gradient(135deg, #E9F0FA 0%, #BCE9E5 100%); }
     .dashboard-view [role=tab][aria-selected=true] { background: #16469A; color: #FFFFFF; box-shadow: inset 0 -3px #0799A5; }
     .dashboard-view [role=tab]:not([aria-selected=true]):hover, .dashboard-view [role=group] button:not([aria-pressed=true]):hover { background: #DCE8F2; color: #102349; }
     .dashboard-view [role=group] button[aria-pressed=true] { box-shadow: inset 0 -3px #0799A5; }
@@ -164,6 +173,8 @@
     @media (max-width: 360px) {
       .home-active .home-logo, .build-active .home-logo, #root:has(.dashboard-view) .home-logo { flex-shrink: 1; min-width: 0; }
       .home-active .home-brand-caption, .build-active .home-brand-caption, #root:has(.dashboard-view) .home-brand-caption { overflow-wrap: anywhere; }
+      .home-preset > div:first-child > div:first-child > button:first-child { min-width: 0; overflow-wrap: anywhere; }
+      .home-preset > div:last-child { flex-wrap: wrap; }
     }
     .home-preset { border-radius: 16px; }
     .home-task-text { color: #07566A; color: color-mix(in srgb, #0799A5 78%, #102349); font-weight: 600; }
@@ -192,6 +203,28 @@
       .home-active .home-stage-strip { margin-top: 0; padding-top: 10px; padding-bottom: 10px; }
       .home-active .home-logo { display: flex; align-items: center; gap: 16px; }
       .home-active .home-brand-caption { border-left: 1px solid #DCE8F2; padding-left: 16px; margin-top: 0; font-size: 13px; letter-spacing: 0; text-transform: none; color: #102349; }
+    }
+    /* Единая шапка и состояния навигации во всех разделах. */
+    #root header .home-logo { display: block; min-width: 0; }
+    #root header .home-brand { color: #102349; font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: .01em; white-space: nowrap; }
+    #root header .home-brand .brand-x { color: #0799A5; }
+    #root header .home-brand-caption { color: #526985; font-size: 10px; font-weight: 400; text-transform: none; letter-spacing: 0; white-space: nowrap; border: 0; padding: 0; margin-top: 2px; }
+    #root header .home-nav-button { color: #526985; background: transparent; border-color: transparent; }
+    #root header .home-nav-button span:first-child { color: #07566A; }
+    #root header .home-nav-button[aria-current=page] { color: #16469A; background: #DCE8F2; border-color: #DCE8F2; }
+    #root header .home-nav-button:hover { color: #102349; background: #DCE8F2; }
+    #root header .home-nav-button:active { color: #FFFFFF; background: #16469A; }
+    #root header .home-header-action, #root .home-mobile-summary button { color: #FFFFFF; background: #16469A; border-color: #16469A; }
+    #root header .home-header-action:hover, #root .home-mobile-summary button:hover { color: #102349; background: #DCE8F2; border-color: #DCE8F2; }
+    #root header .home-header-action:active, #root .home-mobile-summary button:active { color: #FFFFFF; background: #16469A; }
+    #root header button:focus-visible, #root .home-mobile-summary button:focus-visible, .experience-view .dashboard-header button:focus-visible { outline: 3px solid #0799A5; outline-offset: 3px; }
+    .experience-view .dashboard-header [aria-label="Единицы измерения"] { background: #FFFFFF; border-color: #DCE8F2; }
+    .experience-view .dashboard-header [aria-label="Единицы измерения"] button[aria-pressed=true] { color: #FFFFFF; background: #16469A; }
+    .experience-view .dashboard-header [aria-label="Единицы измерения"] button:not([aria-pressed=true]) { color: #526985; background: #FFFFFF; }
+    .experience-view .dashboard-header [aria-label="Единицы измерения"] button:not([aria-pressed=true]):hover { color: #102349; background: #DCE8F2; }
+    @media (min-width: 1280px) {
+      #root header .home-logo { display: flex; align-items: center; gap: 12px; }
+      #root header .home-brand-caption { border-left: 1px solid #DCE8F2; padding-left: 12px; margin-top: 0; font-size: 11px; }
     }
     @media print {
       @page {
@@ -437,8 +470,7 @@
               const yFact = y(d.revFact);
               const yGross = y(d.gpFact);
               const planLabelY = Math.max(12, yPlan - 5);
-              let factLabelY = Math.max(12, yFact - 5);
-              if (Math.abs(factLabelY - planLabelY) < 22) factLabelY = Math.max(12, planLabelY - 24);
+              const factLabelY = Math.max(12, yFact - 5);
               const grossLabelY = Math.abs(yGross - yFact) < 18 || Math.abs(yGross - yPlan) < 18
                 ? Math.min(H - bottom - 3, yGross + 15) : Math.max(12, yGross - 7);
               const grossText = formatDemoValue(d.gpFact, unit);
@@ -454,8 +486,8 @@
                   <rect x={left + groupW * i} y={top} width={groupW} height={plotH} fill="#0799A5" fillOpacity={activeIdx === idx ? .09 : 0} />
                   <rect x={cx - barW - 1} y={Math.min(yPlan, zero)} width={barW} height={Math.abs(zero - yPlan)} fill="#438FCE" rx="1" />
                   <rect x={cx + 1} y={Math.min(yFact, zero)} width={barW} height={Math.abs(zero - yFact)} fill="#16469A" rx="1" />
-                  <text x={cx - barW / 2 - 1} y={planLabelY} textAnchor="middle" fontSize={mobile ? '11' : '12.5'} fill="#102349">{formatDemoValue(d.revPlan, unit)}</text>
-                  <text x={cx + barW / 2 + 1} y={factLabelY} textAnchor="middle" fontSize={mobile ? '11' : '12.5'} fontWeight="700" fill="#102349">{formatDemoValue(d.revFact, unit)}</text>
+                  <text x={cx - 3} y={planLabelY} textAnchor="end" fontSize={mobile ? '10.5' : '12.5'} fill="#102349">{formatDemoValue(d.revPlan, unit)}</text>
+                  <text x={cx + 3} y={factLabelY} textAnchor="start" fontSize={mobile ? '10.5' : '12.5'} fontWeight="700" fill="#102349">{formatDemoValue(d.revFact, unit)}</text>
                   <rect x={cx - grossLabelWidth / 2} y={grossLabelY - 12} width={grossLabelWidth} height="15" rx="3" fill="#FFFFFF" />
                   <text x={cx} y={grossLabelY} textAnchor="middle" fontSize={mobile ? '12' : '13'} fontWeight="700" fill="#07566A">{grossText}</text>
                   <text x={cx} y={H - 8} textAnchor="middle" fontSize={mobile ? '13' : '12'} fontWeight="600" fill="#102349">{d.month}</text>
@@ -1132,12 +1164,16 @@
                       EBITDA: <strong className="text-[#102349]">{formatNum(u.ebitdaMargin, 1)}%</strong> •
                       Чистая: <strong className="text-[#102349]">{formatNum(u.netMargin, 1)}%</strong>
                     </span>
-                    <span>План: {formatNum(planVal, 4)}% · факт: {formatNum(factVal, 4)}% (округлено)</span>
+                    <span>План: {formatNum(planVal, 1)}% · факт: {formatNum(factVal, 1)}%</span>
                   </div>
                 </button>
               );
             })}
           </div>
+          <details className="dashboard-details">
+            <summary>Подробные значения по направлениям</summary>
+            <ul>{sorted.map((u) => <li key={u.unitId}><strong>{u.unitNameRu}</strong>: план {formatNum(u[`${metricKey}Plan`], 4)}%, факт {formatNum(u[metricKey], 4)}% (округлено до 0,0001 п.п.).</li>)}</ul>
+          </details>
         </div>
       );
     }
@@ -4178,7 +4214,7 @@
           {
             id: 'wf_cogs',
             label: 'Себестоимость',
-            shortLines: ['Себестои-', 'мость'],
+            shortLines: ['Себест-ть'],
             start: totals.revFact,
             end: gpFact,
             value: totals.cogsFact,
@@ -4214,7 +4250,7 @@
           {
             id: 'wf_da',
             label: 'Амортизация',
-            shortLines: ['Аморти-', 'зация'],
+            shortLines: ['Амортиз.'],
             start: ebitdaFact,
             end: ebitFact,
             value: totals.da,
@@ -4765,7 +4801,7 @@
       };
 
       return (
-        <div className={`space-y-8 ${subTab === 'dashboard' ? 'dashboard-view' : ''}`}>
+        <div className={`experience-view space-y-8 ${subTab === 'dashboard' ? 'dashboard-view' : ''}`}>
           <div className="dashboard-header flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#222824]/12 pb-6">
             <div className="space-y-2">
               <h2 className="text-2xl sm:text-3xl font-semibold text-[#222824]">
@@ -4961,7 +4997,7 @@
                 ].map((k) => (
                   <div
                     key={k.title}
-                    className="dashboard-card bg-white border border-[#DCE8F2] rounded-sm p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] h-full min-w-0"
+                    className="dashboard-card dashboard-kpi bg-white border border-[#DCE8F2] rounded-sm p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] h-full min-w-0"
                   >
                     <div className="text-xs font-medium text-[#526985] leading-snug">
                       {k.title}
@@ -7213,7 +7249,7 @@
                 className="home-logo text-left shrink-0"
               >
                 <div className="home-brand text-lg font-bold tracking-[0.18em] text-[#123F38] leading-none">
-                  NEXORA
+                  NE<span className="brand-x">X</span>ORA
                 </div>
                 <div className="home-brand-caption text-[10px] uppercase tracking-[0.12em] text-[#7B837E] mt-0.5">
                   Finance Intelligence Studio
@@ -7251,6 +7287,7 @@
                     setDemoSubTab('dashboard');
                     navigate('experience');
                   }}
+                  aria-current={activeView === 'experience' ? 'page' : undefined}
                   className={`home-nav-button px-3 py-2 text-xs font-medium rounded-sm transition-colors ${
                     activeView === 'experience'
                       ? 'bg-[#FAF9F6] text-[#123F38] border border-[#123F38]/25'
@@ -7262,6 +7299,7 @@
                 <button
                   type="button"
                   onClick={() => navigate('impact')}
+                  aria-current={activeView === 'impact' ? 'page' : undefined}
                   className={`home-nav-button px-3 py-2 text-xs font-medium rounded-sm transition-colors ${
                     activeView === 'impact'
                       ? 'bg-[#FAF9F6] text-[#123F38] border border-[#123F38]/25'
@@ -7322,6 +7360,7 @@
                 <button
                   type="button"
                   onClick={() => navigate('experience')}
+                  aria-current={activeView === 'experience' ? 'page' : undefined}
                   className={`home-nav-button px-3 py-1.5 text-xs font-medium rounded-sm ${
                     activeView === 'experience' ? 'bg-[#FAF9F6] text-[#123F38]' : 'text-[#7B837E]'
                   }`}
@@ -7331,6 +7370,7 @@
                 <button
                   type="button"
                   onClick={() => navigate('impact')}
+                  aria-current={activeView === 'impact' ? 'page' : undefined}
                   className={`home-nav-button px-3 py-1.5 text-xs font-medium rounded-sm ${
                     activeView === 'impact' ? 'bg-[#FAF9F6] text-[#123F38]' : 'text-[#7B837E]'
                   }`}
